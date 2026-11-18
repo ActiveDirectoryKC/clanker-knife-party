@@ -1,0 +1,15 @@
+/.idea/
+/.vscode/
+/.vs/
+
+/archive/
+/tests/
+
+/.DS_Store
+/Desktop.ini
+/Thumbs.db
+*.swp
+*~
+
+/OWNER_DISPOSITION.md
+/SecurityRisks.md

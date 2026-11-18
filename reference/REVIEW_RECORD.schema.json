@@ -1,0 +1,699 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Clanker Knife Party review record",
+  "type": "object",
+  "required": [
+    "skillVersion",
+    "reviewMode",
+    "receipt",
+    "packet",
+    "scope",
+    "participants",
+    "blockers",
+    "nonBlockingSuggestions",
+    "validation",
+    "finalGate"
+  ],
+  "properties": {
+    "skillVersion": { "const": "0.3.7" },
+    "reviewMode": {
+      "type": "string",
+      "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker"]
+    },
+    "receipt": { "$ref": "#/$defs/reviewReceipt" },
+    "packet": {
+      "type": "object",
+      "required": [
+        "packetId",
+        "evidenceHash",
+        "decision",
+        "proposal",
+        "nonGoals",
+        "invariants",
+        "changedFiles",
+        "expectedOutcomeVocabulary",
+        "persistence"
+      ],
+      "properties": {
+        "packetId": { "type": "string", "minLength": 1 },
+        "evidenceHash": { "type": "string", "minLength": 16 },
+        "decision": { "type": "string", "minLength": 1 },
+        "proposal": { "type": "string", "minLength": 1 },
+        "nonGoals": { "type": "array", "items": { "type": "string" } },
+        "invariants": { "type": "array", "items": { "type": "string" } },
+        "changedFiles": { "type": "array", "items": { "type": "string" } },
+        "expectedOutcomeVocabulary": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        },
+        "persistence": {
+          "type": "object",
+          "required": ["mode"],
+          "properties": {
+            "mode": { "type": "string", "enum": ["ephemeral", "persistent"] },
+            "reason": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "budget": { "$ref": "#/$defs/tokenBudget" },
+        "chunks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "contentHash"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "contentHash": { "type": "string", "minLength": 16 },
+              "requested": { "type": "boolean" }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "decision",
+        "baseRevision",
+        "reviewedRevision",
+        "finalRevision",
+        "reviewDepth",
+        "securityClassification"
+      ],
+      "properties": {
+        "decision": { "type": "string", "minLength": 1 },
+        "baseRevision": { "type": "string", "minLength": 1 },
+        "reviewedRevision": { "type": "string", "minLength": 1 },
+        "finalRevision": { "type": "string", "minLength": 1 },
+        "reviewDepth": {
+          "type": "string",
+          "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker"]
+        },
+        "securityClassification": {
+          "type": "string",
+          "enum": ["none", "security-sensitive", "security-block"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "participants": {
+      "type": "object",
+      "required": ["owner"],
+      "properties": {
+        "owner": { "$ref": "#/$defs/participant" },
+        "debater": { "$ref": "#/$defs/participant" },
+        "tieBreaker": {
+          "anyOf": [{ "$ref": "#/$defs/participant" }, { "type": "null" }]
+        },
+        "securitySpecialist": {
+          "anyOf": [{ "$ref": "#/$defs/participant" }, { "type": "null" }]
+        },
+        "helper": {
+          "anyOf": [{ "$ref": "#/$defs/participant" }, { "type": "null" }]
+        },
+        "humanTieBreaker": { "type": ["string", "null"] },
+        "humanSecurityAuthority": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "debater": {
+      "type": "object",
+      "required": ["outcome", "confidence"],
+      "properties": {
+        "outcome": { "type": "string", "enum": ["PASS", "BLOCK", "REVISIONS"] },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "strongestArgumentFor": { "type": ["string", "null"], "maxLength": 300 },
+        "strongestArgumentAgainst": { "type": ["string", "null"], "maxLength": 300 }
+      },
+      "additionalProperties": false
+    },
+    "securitySpecialistResult": {
+      "type": "object",
+      "required": ["receipt", "outcome", "confidence", "blockers"],
+      "properties": {
+        "receipt": { "$ref": "#/$defs/reviewReceipt" },
+        "outcome": { "type": "string", "enum": ["PASS", "BLOCK", "REVISIONS"] },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "blockers": { "type": "array", "items": { "$ref": "#/$defs/blocker" } }
+      },
+      "additionalProperties": false
+    },
+    "blockers": {
+      "type": "array",
+      "maxItems": 20,
+      "items": { "$ref": "#/$defs/blocker" }
+    },
+    "nonBlockingSuggestions": {
+      "type": "array",
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "required": ["id", "suggestion", "disposition", "rationale"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "suggestion": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "disposition": { "$ref": "#/$defs/nonBlockingDisposition" },
+          "rationale": { "type": "string", "minLength": 1, "maxLength": 300 },
+          "followUpTarget": { "type": ["string", "null"] }
+        },
+        "additionalProperties": false
+      }
+    },
+    "provenance": { "$ref": "#/$defs/provenance" },
+    "tieBreakerDecisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/tieBreakerDecision" },
+      "uniqueItems": true
+    },
+    "humanDecisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/humanDecision" }
+    },
+    "securityDecisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/securityDecision" }
+    },
+    "artifacts": {
+      "type": "object",
+      "required": ["ownerDisposition", "provenance", "hygiene"],
+      "properties": {
+        "ownerDisposition": { "$ref": "#/$defs/artifactEvidence" },
+        "provenance": { "$ref": "#/$defs/artifactEvidence" },
+        "hygiene": { "$ref": "#/$defs/artifactEvidence" }
+      },
+      "additionalProperties": false
+    },
+    "validation": {
+      "type": "object",
+      "required": ["commands", "limitations"],
+      "properties": {
+        "commands": {
+          "type": "array",
+          "minItems": 1,
+          "contains": {
+            "properties": { "finalRevision": { "const": true } },
+            "required": ["finalRevision"]
+          },
+          "items": {
+            "type": "object",
+            "required": ["name", "command", "result", "finalRevision"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "command": { "type": "string", "minLength": 1 },
+              "result": { "type": "string", "minLength": 1 },
+              "finalRevision": { "type": "boolean" },
+              "limitations": { "type": ["string", "null"] }
+            },
+            "additionalProperties": false
+          }
+        },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "finalGate": {
+      "type": "object",
+      "required": ["outcome", "pushExplicitlyAuthorized", "rollbackMaterialVerified", "recordComplete"],
+      "properties": {
+        "outcome": { "type": "string", "enum": ["PASS", "BLOCK"] },
+        "pushExplicitlyAuthorized": { "type": "boolean" },
+        "rollbackMaterialVerified": { "type": "boolean" },
+        "recordComplete": { "const": true },
+        "followUpRecord": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "reviewMode": { "const": "light-commit" },
+          "debater": {
+            "properties": { "outcome": { "const": "PASS" } },
+            "required": ["outcome"]
+          }
+        },
+        "required": ["reviewMode", "debater"]
+      },
+      "then": {
+        "properties": {
+          "blockers": { "maxItems": 0 },
+          "scope": {
+            "properties": { "securityClassification": { "const": "none" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          { "properties": { "reviewMode": { "const": "full-final" } } },
+          { "properties": { "reviewMode": { "const": "security-specialist" } } },
+          { "properties": { "reviewMode": { "const": "tie-breaker" } } },
+          { "properties": { "blockers": { "minItems": 1 } } }
+        ]
+      },
+      "then": {
+        "required": ["provenance", "securityDecisions", "artifacts"]
+      }
+    },
+    {
+      "if": { "properties": { "reviewMode": { "const": "light-commit" } } },
+      "then": { "required": ["debater"] }
+    },
+    {
+      "if": { "properties": { "reviewMode": { "const": "full-final" } } },
+      "then": { "required": ["debater"] }
+    },
+    {
+      "if": { "properties": { "reviewMode": { "const": "security-specialist" } } },
+      "then": { "required": ["securitySpecialistResult"] }
+    },
+    {
+      "if": { "properties": { "reviewMode": { "const": "tie-breaker" } } },
+      "then": { "required": ["tieBreakerDecisions"] }
+    },
+    {
+      "if": { "properties": { "reviewMode": { "const": "security-specialist" } } },
+      "then": {
+        "properties": {
+          "receipt": {
+            "properties": { "workerRole": { "const": "SecuritySpecialist" } }
+          },
+          "securitySpecialistResult": {
+            "properties": {
+              "receipt": {
+                "properties": { "workerRole": { "const": "SecuritySpecialist" } }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": { "properties": { "reviewMode": { "const": "tie-breaker" } } },
+      "then": {
+        "properties": {
+          "receipt": {
+            "properties": { "workerRole": { "const": "Tie-Breaker" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "securitySpecialistResult": { "type": "object" }
+        },
+        "required": ["securitySpecialistResult"]
+      },
+      "then": {
+        "properties": {
+          "receipt": {
+            "properties": {
+              "workerRole": { "const": "SecuritySpecialist" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "tieBreakerDecisions": { "minItems": 1 }
+        },
+        "required": ["tieBreakerDecisions"]
+      },
+      "then": {
+        "properties": {
+          "receipt": {
+            "properties": { "workerRole": { "const": "Tie-Breaker" } }
+          },
+          "tieBreakerDecisions": {
+            "items": {
+              "properties": {
+                "receipt": {
+                  "properties": {
+                    "workerRole": { "const": "Tie-Breaker" }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "finalGate": {
+            "properties": { "outcome": { "const": "PASS" } },
+            "required": ["outcome"]
+          }
+        },
+        "required": ["finalGate"]
+      },
+      "then": {
+        "properties": {
+          "debater": {
+            "properties": { "outcome": { "const": "PASS" } },
+            "required": ["outcome"]
+          },
+          "blockers": {
+            "items": {
+              "properties": {
+                "disposition": {
+                  "enum": ["FIXED", "HUMAN_DEFERRED", "RESOLVED_FALSE_POSITIVE"]
+                }
+              }
+            }
+          },
+          "securityDecisions": {
+            "items": {
+              "properties": {
+                "gateState": {
+                  "enum": ["FIXED", "HUMAN_DEFERRED", "RESOLVED_FALSE_POSITIVE"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reviewMode": { "const": "full-final" },
+          "finalGate": {
+            "properties": { "outcome": { "const": "PASS" } },
+            "required": ["outcome"]
+          }
+        },
+        "required": ["reviewMode", "finalGate"]
+      },
+      "then": {
+        "properties": {
+          "receipt": {
+            "properties": { "workerRole": { "const": "Tie-Breaker" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reviewMode": { "const": "light-commit" },
+          "finalGate": {
+            "properties": { "outcome": { "const": "PASS" } },
+            "required": ["outcome"]
+          }
+        },
+        "required": ["reviewMode", "finalGate"]
+      },
+      "then": {
+        "properties": {
+          "receipt": {
+            "properties": { "workerRole": { "const": "Debater" } }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "securityDecisions": {
+            "contains": {
+              "properties": { "gateState": { "const": "HUMAN_DEFERRED" } },
+              "required": ["gateState"]
+            }
+          }
+        },
+        "required": ["securityDecisions"]
+      },
+      "then": {
+        "required": ["humanDecisions"],
+        "properties": {
+          "humanDecisions": {
+            "contains": {
+              "properties": {
+                "authorityRole": { "const": "human_security_approver" },
+                "deferResidualRisk": { "const": true },
+                "pushAuthorized": { "const": true }
+              },
+              "required": ["authorityRole", "deferResidualRisk", "pushAuthorized"]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "securityDecisions": {
+            "contains": {
+              "properties": { "gateState": { "const": "RESOLVED_FALSE_POSITIVE" } },
+              "required": ["gateState"]
+            }
+          }
+        },
+        "required": ["securityDecisions"]
+      },
+      "then": {
+        "required": ["humanDecisions"],
+        "properties": {
+          "humanDecisions": {
+            "contains": {
+              "properties": {
+                "authorityRole": { "const": "human_security_approver" }
+              },
+              "required": ["authorityRole"]
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "participant": {
+      "type": "object",
+      "required": ["identity"],
+      "properties": {
+        "identity": { "type": "string", "minLength": 1 },
+        "session": { "type": ["string", "null"] },
+        "model": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "tokenBudget": {
+      "type": "object",
+      "properties": {
+        "inputCap": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "outputCap": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "actualInput": { "type": ["integer", "null"], "minimum": 0 },
+        "actualOutput": { "type": ["integer", "null"], "minimum": 0 },
+        "overrideReason": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "reviewReceipt": {
+      "type": "object",
+      "required": [
+        "requestId",
+        "assignmentId",
+        "sessionId",
+        "workerRole",
+        "model",
+        "project",
+        "branch",
+        "reviewScopeFingerprint",
+        "round",
+        "outcome"
+      ],
+      "properties": {
+        "requestId": { "type": "string", "minLength": 1 },
+        "assignmentId": { "type": ["string", "null"] },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "workerRole": { "type": "string", "enum": ["Debater", "Tie-Breaker", "SecuritySpecialist"] },
+        "model": { "type": "string", "minLength": 1 },
+        "project": { "type": "string", "minLength": 1 },
+        "branch": { "type": ["string", "null"] },
+        "reviewScopeFingerprint": { "type": "string", "minLength": 1 },
+        "round": { "type": "integer", "minimum": 0 },
+        "outcome": { "type": "string", "minLength": 1 },
+        "findingId": { "type": ["string", "null"] },
+        "expectedOutcomeVocabulary": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "blocker": {
+      "type": "object",
+      "required": [
+        "id",
+        "invariant",
+        "summary",
+        "severity",
+        "confidence",
+        "disposition",
+        "privateLedgerReference"
+      ],
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "invariant": { "type": "string", "minLength": 1 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "severity": {
+          "type": "string",
+          "enum": ["Critical", "High", "Moderate", "Low", "Informational"]
+        },
+        "confidence": { "type": "integer", "minimum": 8, "maximum": 10 },
+        "disposition": {
+          "type": "string",
+          "enum": [
+            "FIXED",
+            "ACCEPTED_PENDING_REVIEW",
+            "REVISED_PENDING_REVIEW",
+            "OPEN_FOR_ESCALATION",
+            "HUMAN_DEFERRED",
+            "RESOLVED_FALSE_POSITIVE"
+          ]
+        },
+        "privateLedgerReference": { "type": "string", "minLength": 1 },
+        "humanDecisionId": { "type": ["string", "null"] },
+        "rationale": { "type": ["string", "null"], "maxLength": 300 }
+      },
+      "additionalProperties": false
+    },
+    "nonBlockingDisposition": {
+      "type": "string",
+      "enum": ["ACCEPTED", "FIXED", "REVISED", "DEFERRED", "REJECTED"]
+    },
+    "perFindingReceipt": {
+      "allOf": [
+        { "$ref": "#/$defs/reviewReceipt" },
+        {
+          "properties": {
+            "workerRole": { "const": "Tie-Breaker" },
+            "findingId": { "type": "string", "minLength": 1 }
+          },
+          "required": ["findingId"]
+        }
+      ]
+    },
+    "tieBreakerDecision": {
+      "type": "object",
+      "required": ["findingId", "aiOutcome", "receipt"],
+      "properties": {
+        "findingId": { "type": "string", "minLength": 1 },
+        "aiOutcome": { "type": "string", "minLength": 1 },
+        "receipt": { "$ref": "#/$defs/perFindingReceipt" }
+      },
+      "additionalProperties": false
+    },
+    "humanDecision": {
+      "type": "object",
+      "required": [
+        "decisionId",
+        "findingId",
+        "identity",
+        "authorityRole",
+        "authorityConfigSource",
+        "authorityConfigRevisionHash",
+        "authorityMappingApprovalEvent",
+        "scopeFingerprint",
+        "targetVersion",
+        "decision",
+        "approvalTextHash",
+        "timestamp",
+        "deferResidualRisk",
+        "pushAuthorized"
+      ],
+      "properties": {
+        "decisionId": { "type": "string", "minLength": 1 },
+        "findingId": { "type": "string", "minLength": 1 },
+        "identity": { "type": "string", "minLength": 1 },
+        "authorityRole": {
+          "type": "string",
+          "enum": ["human_tie_breaker", "human_security_approver"]
+        },
+        "authorityConfigSource": { "type": "string", "enum": ["trusted-user", "project-approved"] },
+        "authorityConfigRevisionHash": { "type": "string", "minLength": 16 },
+        "authorityMappingApprovalEvent": { "type": "string", "minLength": 1 },
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "targetVersion": { "type": "string", "minLength": 1 },
+        "decision": { "type": "string", "minLength": 1 },
+        "approvalTextHash": { "type": "string", "minLength": 16 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "deferResidualRisk": { "type": "boolean" },
+        "pushAuthorized": { "type": "boolean" },
+        "rationale": { "type": ["string", "null"], "maxLength": 500 },
+        "residualRisk": { "type": ["string", "null"], "maxLength": 500 }
+      },
+      "additionalProperties": false
+    },
+    "securityDecision": {
+      "type": "object",
+      "required": ["findingId", "reference", "gateState"],
+      "properties": {
+        "findingId": { "type": "string", "minLength": 1 },
+        "reference": { "type": "string", "minLength": 1 },
+        "humanSecurityAuthority": { "type": ["string", "null"] },
+        "humanDecisionId": { "type": ["string", "null"] },
+        "gateState": {
+          "type": "string",
+          "enum": ["OPEN", "FIXED", "HUMAN_DEFERRED", "RESOLVED_FALSE_POSITIVE", "ESCALATED"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "provenance": {
+      "type": "object",
+      "required": [
+        "source",
+        "sourceRevision",
+        "scope",
+        "transformations",
+        "exclusions",
+        "hygieneComplete"
+      ],
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "sourceRevision": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "transformations": { "type": "array", "items": { "type": "string" } },
+        "exclusions": { "type": "array", "items": { "type": "string" } },
+        "authorityConfigSource": { "type": ["string", "null"] },
+        "authorityConfigRevisionHash": { "type": ["string", "null"] },
+        "authorityMappingApprovalEvent": { "type": ["string", "null"] },
+        "hygieneComplete": { "const": true },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "artifactEvidence": {
+      "type": "object",
+      "required": ["path", "hashAlgorithm", "contentHash", "finalRevision", "completed"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "hashAlgorithm": { "type": "string", "enum": ["sha256"] },
+        "contentHash": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "finalRevision": { "type": "string", "minLength": 1 },
+        "completed": { "const": true },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    }
+  }
+}

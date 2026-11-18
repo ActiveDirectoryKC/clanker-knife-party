@@ -1,0 +1,151 @@
+# Clanker Knife Party review record
+
+Formal workflow alias: Adversarial review.
+
+## Identity and scope
+
+- Skill version: 0.3.7
+- Review mode: light-commit / full-final / security-specialist / tie-breaker
+- Review request ID:
+- Assignment ID:
+- Worker session ID:
+- Worker role/model:
+- Project/repository:
+- Branch:
+- Decision or Feature:
+- Base revision:
+- Reviewed revision/tree:
+- Final immutable revision/tree:
+- Review-scope fingerprint:
+- Packet ID/evidence hash:
+- Input/output budget and override reason:
+- Persistence mode/reason:
+- Review depth: light / full / final gate
+- Round:
+
+## Provenance
+
+- Source package/repository:
+- Source revision/date:
+- Source scope:
+- Transformation summary:
+- Intentional exclusions:
+- Authority configuration source/revision hash:
+- Authority mapping approval event:
+
+## Participants and authority
+
+- Owner/session:
+- Debater/session/model:
+- Tie-Breaker/session/model (if required):
+- Helper/session/model (if used):
+- Human Tie-Breaker and authority:
+- Human security authority:
+
+## Debater result
+
+- Outcome: PASS / BLOCK / REVISIONS
+- Confidence: /10
+- Strongest argument for:
+- Strongest argument against:
+- Blocked by correlation or evidence mismatch: yes / no
+
+## Blockers
+
+| ID | Invariant | Severity | Confidence | Safe summary | Owner disposition | Private ledger reference |
+|---|---|---|---:|---|---|---|
+
+Committed records must not contain exploit details, sensitive evidence, raw
+impact, or instructions for reproducing the vulnerability. Store those only in
+the private `SecurityRisks.md` entry.
+
+For a `HUMAN_DEFERRED` or `RESOLVED_FALSE_POSITIVE` blocker, record the
+corresponding human decision ID. The final record is incomplete until that ID
+resolves to exactly one matching authority receipt.
+
+## Non-blocking suggestions
+
+| ID | Suggestion | Disposition | Rationale | Follow-up target |
+|---|---|---|---|---|
+
+Every blocker and non-blocking suggestion must have a disposition. Blockers use
+`FIXED`, `ACCEPTED_PENDING_REVIEW`, `REVISED_PENDING_REVIEW`,
+`OPEN_FOR_ESCALATION`, `HUMAN_DEFERRED`, or `RESOLVED_FALSE_POSITIVE`.
+Non-blocking suggestions use `ACCEPTED`, `FIXED`, `REVISED`, `DEFERRED`, or
+`REJECTED`.
+
+## Native-alternative assessment
+
+Applicable: yes / no
+
+1. Supported native mechanism considered:
+2. Exact native gap:
+3. Measurable advantage of custom behavior:
+4. Correctness, security, lifecycle, maintenance, testability, packaging,
+   operator, compatibility, and failure comparison:
+5. Smallest sufficient design:
+
+## Tie-Breaker or human escalation
+
+- Required: yes / no
+- Per-finding Tie-Breaker decisions:
+
+| Finding ID | AI outcome | Receipt ID/fingerprint | Human decision ID | Status |
+|---|---|---|---|---|
+
+For each finding, record the complete receipt fields required by the schema:
+request ID, assignment ID, session ID, worker role/model, project, branch,
+scope fingerprint, finding ID, round, expected outcome vocabulary, and outcome.
+
+- Decision authority:
+- Authority configuration source kind:
+- Authority configuration revision hash:
+- Authority mapping approval event:
+- Human decision ID:
+- Human decision source session/event:
+- Scope/revision fingerprint:
+- Approval text hash:
+- Approval timestamp:
+- Target `Release.Feature.Patch`:
+- Residual-risk deferral approved: yes / no
+- Push separately authorized: yes / no
+- Decision rationale:
+- Residual risk:
+- Current-session approval confirmed: yes / no
+
+## Security ledger
+
+- `SecurityRisks.md` entry/reference:
+- Critical/High disposition:
+- Human security approver:
+- `HUMAN_DEFERRED` or `RESOLVED_FALSE_POSITIVE` evidence:
+
+Do not copy vulnerability details into a committed review record. Reference the
+private ignored ledger entry instead.
+
+## Validation
+
+| Validation | Exact command | Result/exit code | Final revision covered | Limitations |
+|---|---|---|---|---|
+| Build |  |  |  |  |
+| Focused tests |  |  |  |  |
+| Full tests |  |  |  |  |
+| Security checks |  |  |  |  |
+| Publish/smoke |  |  |  |  |
+
+## Delivery
+
+- Final gate: PASS / BLOCK
+- Push explicitly authorized in current session: yes / no
+- Rollback material verified: yes / no
+- Review record complete: yes / no
+- Pre-delivery hygiene complete: yes / no
+- Owner disposition artifact path/hash/revision:
+- Provenance artifact path/hash/revision:
+- Hash algorithm: SHA-256
+- Provenance record complete: yes / no
+- Follow-up record:
+
+For `light-commit` PASS with no findings and no security trigger, the canonical
+record may stop after the compact receipt, immutable evidence hash, validation,
+C/H status (`none`), and final outcome. Generate this Markdown only on request.
