@@ -22,6 +22,13 @@ Formal workflow alias: Adversarial review.
 - Persistence mode/reason:
 - Review depth: light / full / final gate
 - Round:
+- Comparison required: yes / no
+- Exact worker model/model source:
+- Context/output sizing source:
+- Human input/agent-question correlation result:
+- Terminal delivery outcome vocabulary:
+  `ACTIONABLE_SUGGESTIONS` / `HUMAN_ADJUDICATION_REQUIRED` /
+  `AUTHORIZATION_TO_UPDATE_REQUESTED` / `DESIRED_INFORMATION_ACQUIRED`
 
 ## Provenance
 
@@ -41,6 +48,27 @@ Formal workflow alias: Adversarial review.
 - Helper/session/model (if used):
 - Human Tie-Breaker and authority:
 - Human security authority:
+- Human input preserved verbatim:
+- Ordered agent questions:
+- Input/agent-question source event and scope:
+- Ambiguity status and required clarification:
+- Model override approval ID/reason, if any:
+- Matching structured model override decision ID, if any:
+
+## Worker delivery candidates
+
+| Worker/receipt | Recommended terminal delivery outcome | Evidence | Not final Owner delivery |
+|---|---|---|---|
+
+## Comparison synthesis
+
+Required for version/item comparisons and multi-result change recommendations.
+
+| Worker/role | Scope | Recommended change or conclusion | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|
+
+Planned response: accept / fix / ask / adjudicate / defer. Defer only where
+existing policy permits it; never for unresolved Critical or High findings.
 
 ## Debater result
 
@@ -145,7 +173,18 @@ private ignored ledger entry instead.
 - Hash algorithm: SHA-256
 - Provenance record complete: yes / no
 - Follow-up record:
+- Owner terminal delivery classification (exactly one):
+  `ACTIONABLE_SUGGESTIONS` / `HUMAN_ADJUDICATION_REQUIRED` /
+  `AUTHORIZATION_TO_UPDATE_REQUESTED` / `DESIRED_INFORMATION_ACQUIRED`
+- Owner comparison/synthesis evidence:
+- Known limitations:
+- Prioritized actionable suggestions, or narrow human question/options, or
+  proposed patch scope and authorization request, or acquired-information
+  confirmation:
 
 For `light-commit` PASS with no findings and no security trigger, the canonical
 record may stop after the compact receipt, immutable evidence hash, validation,
 C/H status (`none`), and final outcome. Generate this Markdown only on request.
+Every compact or full record must still include one Owner terminal delivery
+classification with its required evidence; a raw worker gate alone is
+incomplete.

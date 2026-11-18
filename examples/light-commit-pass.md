@@ -28,10 +28,28 @@ Fictitious example only.
     "invariants": ["Reject malformed input without changing valid behavior"],
     "changedFiles": ["src/example.ps1"],
     "expectedOutcomeVocabulary": ["PASS", "BLOCK", "REVISIONS"],
+    "terminalDeliveryOutcomeVocabulary": [
+      "ACTIONABLE_SUGGESTIONS",
+      "HUMAN_ADJUDICATION_REQUIRED",
+      "AUTHORIZATION_TO_UPDATE_REQUESTED",
+      "DESIRED_INFORMATION_ACQUIRED"
+    ],
+    "humanInput": null,
+    "agentQuestions": [],
+    "humanInputCorrelation": "no human input supplied",
+    "comparisonRequired": false,
+    "modelConfiguration": {
+      "ownerSessionId": "owner-001",
+      "exactModel": "example-owner-model",
+      "modelSource": "inherit-current-session",
+      "contextSizing": "inherit-current-session",
+      "outputSizing": "inherit-current-session",
+      "overrideReason": null
+    },
     "persistence": { "mode": "ephemeral", "reason": null },
     "budget": {
-      "inputCap": 8000,
-      "outputCap": 1500,
+      "inputCap": "inherit-current-session",
+      "outputCap": "inherit-current-session",
       "actualInput": 3200,
       "actualOutput": 600,
       "overrideReason": null
@@ -49,6 +67,25 @@ Fictitious example only.
   "participants": {
     "owner": { "identity": "Owner", "session": "owner-001", "model": "example-owner-model" },
     "debater": { "identity": "Debater", "session": "ephemeral-debater-001", "model": "example-owner-model" }
+  },
+  "ownerDelivery": {
+    "classification": "DESIRED_INFORMATION_ACQUIRED",
+    "summary": "The bounded validation change satisfies the reviewed invariant.",
+    "workerCandidates": [
+      {
+        "workerRole": "Debater",
+        "receiptId": "ckp-example-001",
+        "recommendedClassification": "DESIRED_INFORMATION_ACQUIRED",
+        "evidence": "PASS receipt and parser validation result."
+      }
+    ],
+    "comparisonSynthesis": "No competing findings or authority question remains.",
+    "evidence": [
+      "ckp-example-001",
+      "parser exited 0 against the final tree"
+    ],
+    "limitations": ["The example proves only the scoped validation behavior."],
+    "acquiredInformation": "The validation framework rejects malformed input without changing valid behavior."
   },
   "debater": {
     "outcome": "PASS",

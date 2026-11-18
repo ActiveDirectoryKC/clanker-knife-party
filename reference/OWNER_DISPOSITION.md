@@ -14,6 +14,62 @@ Use one row for every Debater blocker and every non-blocking suggestion.
 - Review mode:
 - Packet/evidence hash:
 - Persistence mode/reason:
+- Exact worker model/model source:
+- Context/output sizing source:
+- Human input correlation/ambiguity check:
+
+## Comparison table
+
+Required when comparing versions/items or recommending changes from multiple
+worker results. Complete one row per sub-worker or role.
+
+| Worker/role | Scope | Recommended change or conclusion | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|
+
+## Owner terminal delivery synthesis
+
+- Candidate outcomes from each worker:
+- Comparison summary and conflicts:
+- Selected terminal delivery outcome (exactly one):
+  `ACTIONABLE_SUGGESTIONS` / `HUMAN_ADJUDICATION_REQUIRED` /
+  `AUTHORIZATION_TO_UPDATE_REQUESTED` / `DESIRED_INFORMATION_ACQUIRED`
+- Evidence and receipt references:
+- Known limitations:
+
+Complete only the field group for the selected outcome:
+
+### `ACTIONABLE_SUGGESTIONS`
+
+| Priority | Evidence-linked suggestion | Why it is the next useful action |
+|---:|---|---|
+
+### `HUMAN_ADJUDICATION_REQUIRED`
+
+- Narrow decision question:
+- Option A and consequences:
+- Option B and consequences:
+- Decision authority:
+- Evidence:
+- Exact blocking item or unavailable evidence/output:
+- Proposed Owner disposition:
+- Why each listed choice applies to that item:
+
+Do not use a generic "human intervention" menu. If there is no proven blocker,
+authority question, or evidence gap, select a different terminal delivery.
+
+### `AUTHORIZATION_TO_UPDATE_REQUESTED`
+
+- Proposed patch scope and exclusions:
+- Affected versions/components:
+- Evidence:
+- Validation plan:
+- Explicit request to proceed:
+
+### `DESIRED_INFORMATION_ACQUIRED`
+
+- Information obtained:
+- Concise evidence:
+- Limitations:
 
 ## Findings
 
@@ -50,3 +106,5 @@ If Owner and Debater remain unresolved, stop the discussion and record:
 - Validation impact:
 
 Do not mark a blocker closed by narrative alone.
+The final Owner disposition is incomplete if it lacks exactly one selected
+terminal delivery outcome or if a raw worker gate is used as the delivery.

@@ -12,6 +12,7 @@ Formal workflow alias: Adversarial review.
 - Authority configuration source path/revision/hash:
 - Authority mapping approved by/event:
 - Authority mapping source kind: trusted-user / project-approved
+- Model/budget policy revision: inherit-current-owner-model-and-sizing / legacy
 
 ## Sources
 

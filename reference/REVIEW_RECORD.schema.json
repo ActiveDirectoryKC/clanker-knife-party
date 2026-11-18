@@ -9,6 +9,7 @@
     "packet",
     "scope",
     "participants",
+    "ownerDelivery",
     "blockers",
     "nonBlockingSuggestions",
     "validation",
@@ -32,6 +33,12 @@
         "invariants",
         "changedFiles",
         "expectedOutcomeVocabulary",
+        "terminalDeliveryOutcomeVocabulary",
+        "humanInput",
+        "agentQuestions",
+        "humanInputCorrelation",
+        "comparisonRequired",
+        "modelConfiguration",
         "persistence"
       ],
       "properties": {
@@ -48,6 +55,24 @@
           "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true
         },
+        "terminalDeliveryOutcomeVocabulary": {
+          "type": "array",
+          "enum": [[
+            "ACTIONABLE_SUGGESTIONS",
+            "HUMAN_ADJUDICATION_REQUIRED",
+            "AUTHORIZATION_TO_UPDATE_REQUESTED",
+            "DESIRED_INFORMATION_ACQUIRED"
+          ]]
+        },
+        "humanInput": { "type": ["string", "null"], "maxLength": 4000 },
+        "agentQuestions": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "humanInputCorrelation": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "comparisonRequired": { "type": "boolean" },
+        "modelConfiguration": { "$ref": "#/$defs/modelConfiguration" },
         "persistence": {
           "type": "object",
           "required": ["mode"],
@@ -131,6 +156,7 @@
       },
       "additionalProperties": false
     },
+    "ownerDelivery": { "$ref": "#/$defs/ownerDelivery" },
     "securitySpecialistResult": {
       "type": "object",
       "required": ["receipt", "outcome", "confidence", "blockers"],
@@ -172,6 +198,10 @@
     "humanDecisions": {
       "type": "array",
       "items": { "$ref": "#/$defs/humanDecision" }
+    },
+    "modelOverrideDecisions": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/modelOverrideDecision" }
     },
     "securityDecisions": {
       "type": "array",
@@ -230,6 +260,49 @@
   },
   "additionalProperties": false,
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "packet": {
+            "properties": {
+              "modelConfiguration": {
+                "properties": { "modelSource": { "const": "explicit-human-override" } },
+                "required": ["modelSource"]
+              }
+            },
+            "required": ["modelConfiguration"]
+          }
+        },
+        "required": ["packet"]
+      },
+      "then": {
+        "required": ["modelOverrideDecisions"],
+        "properties": {
+          "modelOverrideDecisions": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "packet": {
+            "properties": { "comparisonRequired": { "const": true } },
+            "required": ["comparisonRequired"]
+          }
+        },
+        "required": ["packet"]
+      },
+      "then": {
+        "properties": {
+          "ownerDelivery": {
+            "required": ["comparisonRows"],
+            "properties": {
+              "comparisonRows": { "minItems": 1 }
+            }
+          }
+        }
+      }
+    },
     {
       "if": {
         "properties": {
@@ -343,6 +416,32 @@
                     "workerRole": { "const": "Tie-Breaker" }
                   }
                 }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "finalGate": {
+            "properties": { "outcome": { "const": "BLOCK" } },
+            "required": ["outcome"]
+          }
+        },
+        "required": ["finalGate"]
+      },
+      "then": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "classification": {
+                "enum": [
+                  "ACTIONABLE_SUGGESTIONS",
+                  "HUMAN_ADJUDICATION_REQUIRED",
+                  "AUTHORIZATION_TO_UPDATE_REQUESTED"
+                ]
               }
             }
           }
@@ -480,6 +579,185 @@
     }
   ],
   "$defs": {
+    "ownerDelivery": {
+      "type": "object",
+      "required": [
+        "classification",
+        "summary",
+        "workerCandidates",
+        "comparisonSynthesis",
+        "evidence",
+        "limitations"
+      ],
+      "properties": {
+        "classification": { "$ref": "#/$defs/terminalDeliveryOutcome" },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "workerCandidates": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["workerRole", "receiptId", "recommendedClassification", "evidence"],
+            "properties": {
+              "workerRole": { "type": "string", "minLength": 1 },
+              "receiptId": { "type": "string", "minLength": 1 },
+              "recommendedClassification": { "$ref": "#/$defs/terminalDeliveryOutcome" },
+              "evidence": { "type": "string", "minLength": 1, "maxLength": 500 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "comparisonSynthesis": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "comparisonRows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "workerRole",
+              "scope",
+              "recommendation",
+              "severity",
+              "confidence",
+              "evidence",
+              "plannedOwnerResponse"
+            ],
+            "properties": {
+              "workerRole": { "type": "string", "minLength": 1 },
+              "scope": { "type": "string", "minLength": 1, "maxLength": 300 },
+              "recommendation": { "type": "string", "minLength": 1, "maxLength": 500 },
+              "severity": {
+                "type": "string",
+                "enum": ["Critical", "High", "Moderate", "Low", "Informational", "None"]
+              },
+              "confidence": { "type": ["integer", "null"], "minimum": 0, "maximum": 10 },
+              "evidence": { "type": "string", "minLength": 1, "maxLength": 500 },
+              "plannedOwnerResponse": {
+                "type": "string",
+                "enum": ["accept", "fix", "ask", "adjudicate", "defer"]
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "actionableSuggestions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["priority", "suggestion", "evidence", "nextAction"],
+            "properties": {
+              "priority": { "type": "integer", "minimum": 1 },
+              "suggestion": { "type": "string", "minLength": 1, "maxLength": 300 },
+              "evidence": { "type": "string", "minLength": 1, "maxLength": 300 },
+              "nextAction": { "type": "string", "minLength": 1, "maxLength": 300 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "blockingItemId": { "type": "string", "minLength": 1 },
+        "unavailableEvidence": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "proposedDisposition": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "humanQuestion": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": ["option", "consequences"],
+            "properties": {
+              "option": { "type": "string", "minLength": 1 },
+              "consequences": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "decisionAuthority": { "type": "string", "minLength": 1 },
+        "proposedPatchScope": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "affectedVersions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "validationPlan": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "authorizationRequest": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "acquiredInformation": { "type": "string", "minLength": 1, "maxLength": 500 }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "classification": { "const": "ACTIONABLE_SUGGESTIONS" } }
+          },
+          "then": {
+            "required": ["actionableSuggestions"],
+            "properties": {
+              "actionableSuggestions": { "minItems": 1 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "classification": { "const": "HUMAN_ADJUDICATION_REQUIRED" } }
+          },
+          "then": {
+            "required": [
+              "blockingItemId",
+              "unavailableEvidence",
+              "proposedDisposition",
+              "humanQuestion",
+              "options",
+              "decisionAuthority"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": { "classification": { "const": "AUTHORIZATION_TO_UPDATE_REQUESTED" } }
+          },
+          "then": {
+            "required": [
+              "proposedPatchScope",
+              "affectedVersions",
+              "validationPlan",
+              "authorizationRequest"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": { "classification": { "const": "DESIRED_INFORMATION_ACQUIRED" } }
+          },
+          "then": {
+            "required": ["acquiredInformation"]
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "terminalDeliveryOutcome": {
+      "type": "string",
+      "enum": [
+        "ACTIONABLE_SUGGESTIONS",
+        "HUMAN_ADJUDICATION_REQUIRED",
+        "AUTHORIZATION_TO_UPDATE_REQUESTED",
+        "DESIRED_INFORMATION_ACQUIRED"
+      ]
+    },
     "participant": {
       "type": "object",
       "required": ["identity"],
@@ -493,10 +771,56 @@
     "tokenBudget": {
       "type": "object",
       "properties": {
-        "inputCap": { "type": "integer", "minimum": 1, "maximum": 100000 },
-        "outputCap": { "type": "integer", "minimum": 1, "maximum": 100000 },
+        "inputCap": {
+          "const": "inherit-current-session"
+        },
+        "outputCap": {
+          "const": "inherit-current-session"
+        },
         "actualInput": { "type": ["integer", "null"], "minimum": 0 },
         "actualOutput": { "type": ["integer", "null"], "minimum": 0 },
+        "overrideReason": { "type": ["string", "null"] }
+      },
+      "additionalProperties": false
+    },
+    "modelConfiguration": {
+      "type": "object",
+      "required": [
+        "ownerSessionId",
+        "exactModel",
+        "modelSource",
+        "contextSizing",
+        "outputSizing",
+        "overrideReason"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": { "modelSource": { "const": "explicit-human-override" } }
+          },
+          "then": {
+            "required": ["overrideDecisionId", "overrideReason"],
+            "properties": {
+              "overrideDecisionId": { "type": "string", "minLength": 1 },
+              "overrideReason": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      ],
+      "properties": {
+        "ownerSessionId": { "type": "string", "minLength": 1 },
+        "exactModel": { "type": "string", "minLength": 1 },
+        "modelSource": {
+          "type": "string",
+          "enum": ["inherit-current-session", "explicit-human-override"]
+        },
+        "contextSizing": {
+          "const": "inherit-current-session"
+        },
+        "outputSizing": {
+          "const": "inherit-current-session"
+        },
+        "overrideDecisionId": { "type": ["string", "null"] },
         "overrideReason": { "type": ["string", "null"] }
       },
       "additionalProperties": false
@@ -640,6 +964,30 @@
       },
       "additionalProperties": false
     },
+    "modelOverrideDecision": {
+      "type": "object",
+      "required": [
+        "decisionId",
+        "identity",
+        "workerRole",
+        "exactModel",
+        "scopeFingerprint",
+        "approvalEvent",
+        "timestamp",
+        "reason"
+      ],
+      "properties": {
+        "decisionId": { "type": "string", "minLength": 1 },
+        "identity": { "type": "string", "minLength": 1 },
+        "workerRole": { "type": "string", "enum": ["Debater", "Tie-Breaker", "SecuritySpecialist", "Helper"] },
+        "exactModel": { "type": "string", "minLength": 1 },
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "approvalEvent": { "type": "string", "minLength": 1 },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
+      },
+      "additionalProperties": false
+    },
     "securityDecision": {
       "type": "object",
       "required": ["findingId", "reference", "gateState"],
@@ -663,6 +1011,7 @@
         "scope",
         "transformations",
         "exclusions",
+        "modelPolicyRevision",
         "hygieneComplete"
       ],
       "properties": {
@@ -671,6 +1020,9 @@
         "scope": { "type": "string", "minLength": 1 },
         "transformations": { "type": "array", "items": { "type": "string" } },
         "exclusions": { "type": "array", "items": { "type": "string" } },
+        "modelPolicyRevision": {
+          "const": "inherit-current-owner-model-and-sizing"
+        },
         "authorityConfigSource": { "type": ["string", "null"] },
         "authorityConfigRevisionHash": { "type": ["string", "null"] },
         "authorityMappingApprovalEvent": { "type": ["string", "null"] },
