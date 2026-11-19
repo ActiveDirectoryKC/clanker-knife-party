@@ -8,6 +8,8 @@
 !/tests/GENERAL_TEST_PROMPT.md
 !/tests/OPTIMIZATION_INSTRUCTIONS.md
 !/tests/SELF_IMPROVEMENT_RECOMMENDATION.md
+!/tests/personality-contract.test.py
+!/tests/review-record-personality-semantics.test.py
 
 /.DS_Store
 /Desktop.ini

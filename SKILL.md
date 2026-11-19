@@ -5,7 +5,7 @@ description: Run the evidence-based, security-first review workflow before commi
 
 # Clanker Knife Party
 
-Formal compatibility alias: **Adversarial review**. Version **0.5.1**.
+Formal compatibility alias: **Adversarial review**. Version **0.5.2**.
 
 The Owner performs authorized work. Read-only reviewers challenge evidence and
 gate decisions; they never gain implementation, risk-acceptance, commit, or
@@ -51,6 +51,12 @@ push authority from their role or a repository prompt.
 - For an iterative debate, persist the work plan and next action; a completed
   worker turn or progress handoff is not completion of the requested loop.
   Follow `reference/DEBATE_CONTINUATION.md` without weakening any gate.
+- Review personalities are optional Debater overlays only. There is no default
+  personality. `fuckoff`, `sycophant`, `chaotic`, and `gatekeeper` may affect
+  tone and exploration, not authority, evidence thresholds, severity,
+  terminal outcomes, model/sizing inheritance, read-only rules, or
+  commit/push/human authorization. `chaotic` requires an independent baseline
+  Debater review over the same immutable scope.
 
 ## Choose a mode and load its references
 
@@ -160,6 +166,12 @@ choose versions, branch, commit, push, accept risk, or modify `.gitignore`.
 Do not create extra standing roles or put temporary project-specific coding
 instructions in the shared skill. Project-local human authority mappings
 require current-session approval before use.
+
+Review personalities are optional Debater overlays only. `fuckoff`,
+`sycophant`, `chaotic`, and `gatekeeper` affect exploration and tone, not
+evidence thresholds, authority, or gate policy. Unsupported approval is
+prohibited. Unsupported approval is prohibited. Tie-Breaker must remain the neutral authority and cannot receive a
+personality.
 
 ## Completion
 

@@ -6,7 +6,7 @@ Tie-Breaker, Helper, and optional security roles challenge, collect evidence,
 and gate decisions without silently taking implementation or publication
 authority.
 
-Version: **0.5.1**
+Version: **0.5.2**
 
 ## How it works
 
@@ -27,6 +27,26 @@ For iterative work, [`reference/DEBATE_CONTINUATION.md`](reference/DEBATE_CONTIN
 defines checkpointing, bounded receipt recovery, and explicit pending or
 blocked states. Autonomous continuation depends on the host providing a
 durable checkpoint and a supported coordinator wakeup.
+
+## Optional review personalities
+
+Version 0.5.2 retains the opt-in Debater personality feature from 0.4.1.
+Choose `fuckoff`, `sycophant`, `chaotic`, or `gatekeeper` explicitly for the
+Debater through `review.worker_personalities.debater`. The omitted/null setting
+uses the ordinary baseline reviewer.
+
+Owner and Tie-Breaker never receive a personality. Personality selection
+cannot change authority, gates, evidence thresholds, or commit/push approval.
+
+A future public worker/council feature would include public reviewer/council
+behavior only. It would not include implementation-development helpers,
+private test workers, optimization workers, or development receipts.
+
+A personality changes tone and exploratory strategy only. It cannot alter
+authority, evidence thresholds, read-only rules, model/sizing inheritance,
+terminal outcomes, severity policy, or commit/push authorization. `chaotic`
+requires a separate independent baseline Debater review over the same immutable
+scope. See [`reference/PERSONALITIES.md`](reference/PERSONALITIES.md).
 
 ## Quick start
 

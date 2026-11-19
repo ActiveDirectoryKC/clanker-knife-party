@@ -4,7 +4,7 @@ Fictitious example only.
 
 ```json
 {
-  "skillVersion": "0.5.1",
+  "skillVersion": "0.5.2",
   "reviewMode": "light-commit",
   "receipt": {
     "requestId": "ckp-example-001",
@@ -12,6 +12,8 @@ Fictitious example only.
     "sessionId": "ephemeral-debater-001",
     "workerRole": "Debater",
     "model": "example-owner-model",
+    "personality": "none",
+    "independentLightReviewRequired": false,
     "project": "example-project",
     "branch": "feature/example",
     "reviewScopeFingerprint": "sha256:tree-and-diff-hash",
@@ -38,6 +40,14 @@ Fictitious example only.
     "agentQuestions": [],
     "humanInputCorrelation": "no human input supplied",
     "comparisonRequired": false,
+    "workerPersonalities": {
+      "debater": "none",
+      "owner": "none",
+      "tieBreaker": "none",
+      "helper": "none",
+      "securitySpecialist": "none"
+    },
+    "personalitySource": "baseline-omitted",
     "modelConfiguration": {
       "ownerSessionId": "owner-001",
       "exactModel": "example-owner-model",

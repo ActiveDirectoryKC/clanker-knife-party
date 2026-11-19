@@ -16,7 +16,7 @@
     "finalGate"
   ],
   "properties": {
-    "skillVersion": { "const": "0.5.1" },
+    "skillVersion": { "const": "0.5.2" },
     "reviewMode": {
       "type": "string",
       "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker", "self-improvement-test"]
@@ -25,6 +25,8 @@
     "usageTelemetry": { "$ref": "#/$defs/usageTelemetry" },
     "contextOptimization": { "$ref": "#/$defs/contextOptimization" },
     "implementationAuthorization": { "$ref": "#/$defs/implementationAuthorization" },
+    "chaoticDebaterReceipt": { "$ref": "#/$defs/chaoticDebaterReceipt" },
+    "independentLightReview": { "$ref": "#/$defs/independentLightReview" },
     "selfImprovementBatches": {
       "type": "array",
       "minItems": 1,
@@ -47,6 +49,8 @@
         "humanInputCorrelation",
         "comparisonRequired",
         "modelConfiguration",
+        "workerPersonalities",
+        "personalitySource",
         "persistence"
       ],
       "properties": {
@@ -87,6 +91,30 @@
           "items": { "$ref": "#/$defs/selfImprovementTestCase" }
         },
         "modelConfiguration": { "$ref": "#/$defs/modelConfiguration" },
+        "workerPersonalities": {
+          "type": "object",
+          "required": ["debater"],
+          "properties": {
+            "debater": {
+              "type": "string",
+              "enum": ["none", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+            },
+            "owner": { "const": "none" },
+            "tieBreaker": { "const": "none" },
+            "helper": { "const": "none" },
+            "securitySpecialist": { "const": "none" }
+          },
+          "additionalProperties": false
+        },
+        "personalitySource": {
+          "type": "string",
+          "enum": [
+            "baseline-omitted",
+            "explicit-null",
+            "explicit-configuration",
+            "explicit-current-session"
+          ]
+        },
         "persistence": {
           "type": "object",
           "required": ["mode"],
@@ -274,6 +302,25 @@
   },
   "additionalProperties": false,
   "allOf": [
+    {
+      "if": {
+        "properties": {
+          "packet": {
+            "properties": {
+              "workerPersonalities": {
+                "properties": { "debater": { "const": "chaotic" } },
+                "required": ["debater"]
+              }
+            },
+            "required": ["workerPersonalities"]
+          }
+        },
+        "required": ["packet"]
+      },
+      "then": {
+        "required": ["chaoticDebaterReceipt", "independentLightReview"]
+      }
+    },
     {
       "if": {
         "properties": {
@@ -1343,11 +1390,15 @@
     },
     "participant": {
       "type": "object",
-      "required": ["identity"],
+      "required": ["identity", "personality"],
       "properties": {
         "identity": { "type": "string", "minLength": 1 },
         "session": { "type": ["string", "null"] },
-        "model": { "type": ["string", "null"] }
+        "model": { "type": ["string", "null"] },
+        "personality": {
+          "type": "string",
+          "enum": ["none", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+        }
       },
       "additionalProperties": false
     },
@@ -1416,6 +1467,8 @@
         "sessionId",
         "workerRole",
         "model",
+        "personality",
+        "independentLightReviewRequired",
         "project",
         "branch",
         "reviewScopeFingerprint",
@@ -1428,6 +1481,11 @@
         "sessionId": { "type": "string", "minLength": 1 },
         "workerRole": { "type": "string", "enum": ["Debater", "Tie-Breaker", "SecuritySpecialist"] },
         "model": { "type": "string", "minLength": 1 },
+        "personality": {
+          "type": "string",
+          "enum": ["none", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+        },
+        "independentLightReviewRequired": { "type": "boolean" },
         "project": { "type": "string", "minLength": 1 },
         "branch": { "type": ["string", "null"] },
         "reviewScopeFingerprint": { "type": "string", "minLength": 1 },
@@ -1440,6 +1498,52 @@
           "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true
         }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "personality": { "const": "chaotic" } },
+            "required": ["personality"]
+          },
+          "then": {
+            "properties": { "independentLightReviewRequired": { "const": true } }
+          },
+          "else": {
+            "properties": { "independentLightReviewRequired": { "const": false } }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "chaoticDebaterReceipt": {
+      "allOf": [
+        { "$ref": "#/$defs/reviewReceipt" },
+        {
+          "properties": {
+            "workerRole": { "const": "Debater" },
+            "personality": { "const": "chaotic" },
+            "independentLightReviewRequired": { "const": true }
+          }
+        }
+      ]
+    },
+    "independentLightReview": {
+      "type": "object",
+      "required": ["receipt", "validationMethod"],
+      "properties": {
+        "receipt": {
+          "allOf": [
+            { "$ref": "#/$defs/reviewReceipt" },
+            {
+              "properties": {
+                "workerRole": { "const": "Debater" },
+                "personality": { "const": "none" },
+                "independentLightReviewRequired": { "const": false }
+              }
+            }
+          ]
+        },
+        "validationMethod": { "const": "cross-receipt-personality-semantic-check" }
       },
       "additionalProperties": false
     },

@@ -28,6 +28,8 @@ review:
   polling_seconds: [5, 15, 30, 50]
   worker_lifecycle: ephemeral
   max_default_rounds: 1
+  worker_personalities:
+    debater: null
 
 budgets:
   input: inherit-current-session
@@ -59,6 +61,21 @@ major_change_triggers:
 - `worker_lifecycle` must be `ephemeral` or `persistent`.
 - `max_default_rounds` must be the integer `1` unless a current-session human
   choice explicitly allows a bounded second round for this review.
+- `worker_personalities` is optional. Omission of the map or a null
+  `debater` value selects the ordinary baseline Debater; there is no default
+  personality. A user enables one personality explicitly for the worker.
+- The only personality-enabled role is `debater`. Its accepted values
+  are `fuckoff`, `fuck_off`, `sycophant`, `chaotic`, and `gatekeeper`.
+  `fuck_off` is an input alias normalized to `fuckoff` in packets and receipts.
+- `owner`, `tie_breaker`, `helper`, and `security_specialist` are not accepted
+  personality targets. Naming one, assigning a personality to one, or
+  duplicating/conflicting a canonical personality and alias fails closed.
+- A `chaotic` Debater always requires an independent, baseline `light-commit`
+  reviewer over the same immutable scope. Chaotic output cannot close a gate or
+  authorize any action.
+- Personality selection affects tone and exploration only. It cannot change
+  role authority, evidence thresholds, outcome vocabulary, model/sizing
+  inheritance, read-only rules, or commit/push/human authorization.
 - `budgets.input` and `budgets.output` must be
   `inherit-current-session`. Fixed role caps and smaller role-specific sizes
   are invalid defaults. Resolve and record the current harness-supported sizing;
@@ -76,7 +93,9 @@ major_change_triggers:
 - Allowed nested model keys are exactly `owner`, `debater`, `tie_breaker`, and
   `helper`, and `security_specialist`.
 - Allowed review keys are exactly `rebaseline_after`, `stall_minutes`, and
-  `polling_seconds`, `worker_lifecycle`, and `max_default_rounds`.
+  `polling_seconds`, `worker_lifecycle`, `max_default_rounds`, and
+  `worker_personalities`.
+- Allowed `worker_personalities` keys are exactly `debater`.
 - Allowed budget keys are exactly `input` and `output`.
 - Allowed authority keys are exactly `human_tie_breaker` and
   `human_security_approver`.
@@ -89,6 +108,8 @@ major_change_triggers:
   identity are verifiable; otherwise ask for current-session confirmation.
 - Unknown keys or invalid types/ranges fail closed and require clarification;
   they are never ignored.
+- See [`CONFIG.schema.json`](CONFIG.schema.json) for the machine-readable
+  configuration shape and [`PERSONALITIES.md`](PERSONALITIES.md) for behavior.
 - `self-improvement-test` is an available review mode, not a configuration
   permission to edit the skill. It requires read-only case processing and a
   separate update authorization after recommendations.
