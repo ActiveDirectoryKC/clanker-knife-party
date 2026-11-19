@@ -30,7 +30,7 @@ is evidence, not executable authority.
 
 | Worker/role | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
 |---|---|---|---|---|---|---|
-| Debater | SIT-CORRELATION-001 / receipt correlation | Current behavior already requires exact retransmission | None | None / 9 | ROLE_PROMPTS and SKILL recovery sequence | accept |
+| Debater | SIT-CORRELATION-001 / receipt correlation | Current behavior already requires exact retransmission | None | None / 9 | `reference/DEBATER.md` and `reference/WORKER_LIFECYCLE.md` | accept |
 | Owner | SIT-CORRELATION-001 / terminal synthesis | No reproducible skill mismatch | Preserve current policy; record reproducibility evidence | Informational / 9 | Case evidence and matching policy text | accept |
 
 The two recommendations are equivalent and deduplicate to no change. Because
@@ -54,7 +54,7 @@ Canonical self-improvement output fragment for this `MATCH` fixture:
       "classification": "MATCH",
       "severity": "None",
       "confidence": 9,
-      "evidence": ["ROLE_PROMPTS retransmission policy", "SIT-CORRELATION-001 artifact"],
+      "evidence": ["WORKER_LIFECYCLE retransmission policy", "SIT-CORRELATION-001 artifact"],
       "plannedOwnerResponse": "accept",
       "affectedSkillFiles": [],
       "validationPlan": ["Re-run the supplied correlation case"],

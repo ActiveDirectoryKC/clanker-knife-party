@@ -4,7 +4,7 @@ Formal workflow alias: Adversarial review.
 
 ## Identity and scope
 
-- Skill version: 0.4.0
+- Skill version: 0.5.0
 - Review mode: light-commit / full-final / security-specialist / tie-breaker /
   self-improvement-test
 - Review request ID:
@@ -34,6 +34,20 @@ Formal workflow alias: Adversarial review.
 - Telemetry source and input/output/token/cost observations:
 - Telemetry limitations (when unavailable):
 
+## Context optimization evidence
+
+For self-improvement records, include `contextOptimization` in the canonical
+JSON record and report one row for each mode:
+
+| Mode | Model-context files/bytes/lines | Validation-only files/bytes/lines | Baseline bytes/lines | Current bytes/lines | Telemetry/limitation |
+|---|---|---|---|---|---|
+| `light-commit` |  |  |  |  |  |
+| `full-final` |  |  |  |  |  |
+| `final-gate` |  |  |  |  |  |
+
+List exact files and count schema/record templates only when loaded for that
+mode. Keep variable diff/evidence size separate from fixed references.
+
 ## Provenance
 
 - Source package/repository:
@@ -43,6 +57,15 @@ Formal workflow alias: Adversarial review.
 - Intentional exclusions:
 - Authority configuration source/revision hash:
 - Authority mapping approval event:
+- Implementation authorization (when applying a skill self-change):
+  - Authorization ID:
+  - Authenticated identity:
+  - Current session ID and user-event ID:
+  - Exact approved scope and SHA-256 scope hash:
+  - Approved `Release.Feature.Patch`:
+  - Approval-text hash and timestamp:
+  - Commit authorized by this receipt: **no**
+  - Push authorized by this receipt: **no**
 
 ## Participants and authority
 

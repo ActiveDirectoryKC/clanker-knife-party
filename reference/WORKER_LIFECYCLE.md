@@ -1,0 +1,85 @@
+# Worker lifecycle and delivery
+
+Load only when selecting persistent workers, re-baselining, waiting, polling, or recovering a missing receipt.
+
+## Re-baseline persistent workers
+
+Persistence is optional. Long conversations can cause anchoring or model drift,
+so it must be justified rather than assumed.
+
+- Default to re-baselining after ten completed reviews per worker.
+- A project override may change that number.
+- On re-baselining, preserve a concise ledger of unresolved findings and explicit
+  prior decisions.
+- Do not preserve prose debate, speculative concerns, or repeated code context.
+- Apply the worker creation, archive, and duplicate-role rules in
+  `reference/COPILOT_ADAPTER.md`.
+- Re-baselining is an ordered lifecycle, not an in-place history reset:
+  1. Confirm the worker has no active task.
+  2. Save the compact ledger and updated worker metadata in the manifest.
+  3. Mark the old worker finished.
+  4. Archive it according to the lifecycle rule above and verify one replacement
+     is permitted.
+  5. Create one replacement with the same role and currently selected model plus
+     the compact ledger.
+- If archival cannot be completed safely, stop and ask the human rather than
+  creating a duplicate role or silently abandoning re-baselining.
+- Confirm that the Owner model still matches the Debater model during every
+  re-baseline, or verify an explicit current-session human override for each
+  affected role. Re-baselining must not introduce a silent model downgrade.
+## Waiting and polling
+
+Prefer completion notifications and end the turn while waiting for a worker
+when possible. Never idle-loop or use arbitrary sleep commands.
+
+Worker idleness, message acceptance, and notification delivery are transport
+state only. They never establish review completion and cannot close a gate.
+Before accepting a result, match its receipt to the active manifest entry and
+require the request/session/project/branch/scope fingerprint/round fields to
+match. For a Tie-Breaker per-finding outcome, also match the worker role,
+finding ID, and severity-specific expected outcome vocabulary. A stale or
+mismatched final or per-finding receipt cannot close the gate or dispose the
+finding.
+
+If the harness requires polling and a response is currently needed:
+
+1. Use status-only checks where available.
+2. Poll at 5, 15, 30, and then 50 seconds.
+3. Stay at 50 seconds; never exceed it.
+4. Do not retrieve full worker history repeatedly.
+5. Treat a worker with no new status, output, or artifact activity for the
+   configured stall period as blocked. Default: ten minutes.
+6. Report the blocker rather than treating continued silence as approval.
+7. Distinguish `awaiting plan approval`, `awaiting user input`, `running`, and
+   `completed` states. A reviewer that stops for plan approval did not complete
+   the review; redirect it to `interactive` or correct the kickoff mode.
+
+When an actively needed correlated receipt is absent, use one bounded delivery
+recovery sequence:
+
+1. Run the 5/15/30/50 polling sequence once.
+2. If the worker is idle and no matching receipt has arrived, send one compact
+   retransmit request containing the same `request_id`, assignment/session IDs,
+   role, and scope fingerprint. Require retransmission of the exact prior
+   terminal receipt and forbid recomputation or new review work.
+3. Run the bounded polling sequence once more.
+4. If no matching receipt arrives, report `RESULT_DELIVERY_STALLED` and preserve
+   the manifest, request, assignment, status, and retry evidence.
+
+The recovery path must not create or switch workers, consume a debate round,
+change a finding, alter a severity, or authorize a commit or push. If the
+worker returns a matching correlated final receipt or per-finding terminal
+outcome, process it normally. If it returns `RESULT_DELIVERY_STALLED` or an
+unmatched receipt, the gate remains open and the human receives a blocker rather
+than a review verdict.
+
+For a malformed `request_id` or other correlation field, preserve the original
+substantive worker result but do not accept it as gate evidence. Send exactly
+one bounded retransmission request containing the original request ID,
+assignment ID, session/project/branch, scope fingerprint, round, role/model,
+and expected outcome vocabulary. Demand retransmission of the exact prior
+terminal receipt—never recomputation, new findings, or an outcome change. A
+matching retransmission can then close only that delivery defect; it does not
+alter severity or gate policy. A missing or still mismatched retransmission is
+`RESULT_DELIVERY_STALLED`, not a substantive review failure, and the final gate
+remains `BLOCK`/incomplete.

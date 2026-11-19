@@ -6,7 +6,7 @@ Tie-Breaker, Helper, and optional security roles challenge, collect evidence,
 and gate decisions without silently taking implementation or publication
 authority.
 
-Version: **0.4.0**
+Version: **0.5.0**
 
 ## How it works
 
@@ -35,14 +35,18 @@ See [`SKILL.md`](SKILL.md) for the workflow contract and
 
 ## Self-improvement tests
 
-Version 0.4.0 adds `self-improvement-test` mode. It accepts explicit test cases,
+Version 0.5.0 adds progressive disclosure for ordinary review modes, explicit
+context-cost measurements, and stronger trust-boundary and no-write checks.
+The optional `self-improvement-test` mode accepts explicit test cases,
 analyzes them read-only, records canonical batch receipts and reproducibility
 history, deduplicates skill recommendations, and requests authorization before
 changing the skill.
 
-Each cycle selects 3-5 cases per batch from a persisted seeded plan, runs an
-optimization pass after each batch, verifies the target before/after with a
-no-write default, and preserves correlation, security, and authority gates.
+Each cycle selects 3-5 cases per batch from a persisted seeded plan, runs one
+consolidated optimization pass after the final batch, verifies the target
+before/after with a deterministic no-write check, and preserves correlation,
+security, and authority gates. A missing test inventory is an evidence gap, not
+a successful run.
 See [`reference/SELF_IMPROVEMENT_TEST.md`](reference/SELF_IMPROVEMENT_TEST.md).
 
 ## Testing and evidence

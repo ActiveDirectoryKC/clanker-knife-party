@@ -16,13 +16,15 @@
     "finalGate"
   ],
   "properties": {
-    "skillVersion": { "const": "0.4.0" },
+    "skillVersion": { "const": "0.5.0" },
     "reviewMode": {
       "type": "string",
       "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker", "self-improvement-test"]
     },
     "receipt": { "$ref": "#/$defs/reviewReceipt" },
     "usageTelemetry": { "$ref": "#/$defs/usageTelemetry" },
+    "contextOptimization": { "$ref": "#/$defs/contextOptimization" },
+    "implementationAuthorization": { "$ref": "#/$defs/implementationAuthorization" },
     "selfImprovementBatches": {
       "type": "array",
       "minItems": 1,
@@ -360,7 +362,7 @@
     {
       "if": { "properties": { "reviewMode": { "const": "self-improvement-test" } } },
       "then": {
-        "required": ["debater", "selfImprovementBatches", "usageTelemetry"],
+        "required": ["debater", "selfImprovementBatches", "usageTelemetry", "contextOptimization"],
         "properties": {
           "packet": {
             "required": ["selfImprovementTestCases"],
@@ -730,6 +732,116 @@
     }
   ],
   "$defs": {
+    "contextFile": {
+      "type": "object",
+      "required": ["path", "bytes", "lines"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "lines": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "contextModeMeasurement": {
+      "type": "object",
+      "required": [
+        "mode",
+        "baselineModelFiles",
+        "baselineValidationFiles",
+        "modelFiles",
+        "validationFiles",
+        "baselineModelBytes",
+        "currentModelBytes",
+        "baselineModelLines",
+        "currentModelLines",
+        "baselineValidationBytes",
+        "currentValidationBytes",
+        "baselineValidationLines",
+        "currentValidationLines"
+      ],
+      "properties": {
+        "mode": { "type": "string", "enum": ["light-commit", "full-final", "final-gate"] },
+        "baselineModelFiles": { "type": "array", "items": { "$ref": "#/$defs/contextFile" } },
+        "baselineValidationFiles": { "type": "array", "items": { "$ref": "#/$defs/contextFile" } },
+        "modelFiles": { "type": "array", "items": { "$ref": "#/$defs/contextFile" } },
+        "validationFiles": { "type": "array", "items": { "$ref": "#/$defs/contextFile" } },
+        "baselineModelBytes": { "type": "integer", "minimum": 0 },
+        "currentModelBytes": { "type": "integer", "minimum": 0 },
+        "baselineModelLines": { "type": "integer", "minimum": 0 },
+        "currentModelLines": { "type": "integer", "minimum": 0 },
+        "baselineValidationBytes": { "type": "integer", "minimum": 0 },
+        "currentValidationBytes": { "type": "integer", "minimum": 0 },
+        "baselineValidationLines": { "type": "integer", "minimum": 0 },
+        "currentValidationLines": { "type": "integer", "minimum": 0 },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "contextOptimization": {
+      "type": "object",
+      "required": ["baselineRevision", "currentRevision", "baselineManifestHash", "measurementMethod", "modes", "telemetry"],
+      "properties": {
+        "baselineRevision": { "type": "string", "minLength": 1 },
+        "currentRevision": { "type": "string", "minLength": 1 },
+        "baselineManifestHash": { "type": "string", "minLength": 16 },
+        "measurementMethod": { "const": "filesystem-byte-and-line-count" },
+        "modes": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "allOf": [
+            {
+              "contains": { "properties": { "mode": { "const": "light-commit" } }, "required": ["mode"] },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": { "properties": { "mode": { "const": "full-final" } }, "required": ["mode"] },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": { "properties": { "mode": { "const": "final-gate" } }, "required": ["mode"] },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          ],
+          "items": { "$ref": "#/$defs/contextModeMeasurement" }
+        },
+        "telemetry": { "$ref": "#/$defs/usageTelemetry" }
+      },
+      "additionalProperties": false
+    },
+    "implementationAuthorization": {
+      "type": "object",
+      "required": [
+        "authorizationId",
+        "identity",
+        "currentSessionId",
+        "userEventId",
+        "approvedScope",
+        "approvedScopeHash",
+        "approvedVersion",
+        "approvalTextHash",
+        "timestamp",
+        "commitAuthorized",
+        "pushAuthorized"
+      ],
+      "properties": {
+        "authorizationId": { "type": "string", "minLength": 1 },
+        "identity": { "type": "string", "minLength": 1 },
+        "currentSessionId": { "type": "string", "minLength": 1 },
+        "userEventId": { "type": "string", "minLength": 1 },
+        "approvedScope": { "type": "string", "minLength": 1 },
+        "approvedScopeHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "approvedVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "approvalTextHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "commitAuthorized": { "const": false },
+        "pushAuthorized": { "const": false }
+      },
+      "additionalProperties": false
+    },
     "usageTelemetry": {
       "type": "object",
       "required": ["availability", "limitations"],
