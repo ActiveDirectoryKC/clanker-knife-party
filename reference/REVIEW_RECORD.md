@@ -4,7 +4,7 @@ Formal workflow alias: Adversarial review.
 
 ## Identity and scope
 
-- Skill version: 0.4.0
+- Skill version: 0.4.1
 - Review mode: light-commit / full-final / security-specialist / tie-breaker /
   self-improvement-test
 - Review request ID:
@@ -26,6 +26,11 @@ Formal workflow alias: Adversarial review.
 - Comparison required: yes / no
 - Exact worker model/model source:
 - Context/output sizing source:
+- Normalized worker personalities and opt-in source:
+- Chaotic independent light review required: yes / no
+- Chaotic Debater receipt:
+- Independent baseline receipt:
+- Cross-receipt semantic-check command/result:
 - Human input/agent-question correlation result:
 - Terminal delivery outcome vocabulary:
   `ACTIONABLE_SUGGESTIONS` / `HUMAN_ADJUDICATION_REQUIRED` /
@@ -46,10 +51,11 @@ Formal workflow alias: Adversarial review.
 
 ## Participants and authority
 
-- Owner/session:
-- Debater/session/model:
-- Tie-Breaker/session/model (if required):
-- Helper/session/model (if used):
+- Owner/session/model/personality (`none` required):
+- Debater/session/model/normalized personality:
+- Tie-Breaker/session/model/personality (`none` required, if used):
+- Helper/session/model/personality (`none` required, if used):
+- Security specialist/session/model/personality (`none` required, if used):
 - Human Tie-Breaker and authority:
 - Human security authority:
 - Human input preserved verbatim:
@@ -105,6 +111,11 @@ existing policy permits it; never for unresolved Critical or High findings.
 
 - Outcome: PASS / BLOCK / REVISIONS
 - Confidence: /10
+- Normalized personality:
+- Independent light review required:
+- Independent light-review receipt/session, same-scope proof, and outcome (for
+  chaotic only):
+- `tests/review-record-personality-semantics.test.py <record.json>` result:
 - Strongest argument for:
 - Strongest argument against:
 - Blocked by correlation or evidence mismatch: yes / no
@@ -154,7 +165,8 @@ Applicable: yes / no
 
 For each finding, record the complete receipt fields required by the schema:
 request ID, assignment ID, session ID, worker role/model, project, branch,
-scope fingerprint, finding ID, round, expected outcome vocabulary, and outcome.
+normalized personality, independent-light-review requirement, scope fingerprint,
+finding ID, round, expected outcome vocabulary, and outcome.
 
 - Decision authority:
 - Authority configuration source kind:

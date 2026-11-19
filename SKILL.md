@@ -9,7 +9,7 @@ Formal compatibility alias: **Adversarial review**. New installations use
 `clanker-knife-party`; existing installations may retain the
 `adversarial-review` alias.
 
-Version 0.4.0.
+Version 0.4.1.
 
 Use this skill to create a small, evidence-based review workflow around the
 active project. The Owner performs the work. Debater challenges it.
@@ -60,6 +60,10 @@ These rules remain consistent when the skill moves between harnesses:
   validation results into exactly one decision-oriented terminal delivery
   outcome. A raw worker `PASS`, `BLOCK`, or `REVISIONS` result is never the
   completion response by itself.
+- Review personalities are optional, role-scoped behavior overlays. They are
+  never active by default and never change read-only authority, evidence
+  thresholds, terminal outcomes, gate policy, model inheritance, or human
+  authorization.
 
 ## Harness and model configuration
 
@@ -113,6 +117,8 @@ models:
 review:
   rebaseline_after: 10
   stall_minutes: 10
+  worker_personalities:
+    debater: null
 authorities:
   human_tie_breaker: null
   human_security_approver: null
@@ -127,6 +133,43 @@ file names an identity. Each `human_tie_breaker` or
 current-session human decision or a trusted user-level configuration. Record
 the configuration path, source revision/hash, approving human, and approval
 event in the review record before using that authority.
+
+## Optional review personalities
+
+Personality support is opt-in for v0.4.1. A missing or null
+`review.worker_personalities.debater` value means the ordinary baseline
+reviewer, not a disabled feature or a personality named `none`. A user must
+select one personality for each eligible worker explicitly.
+
+Only Debater/reviewer workers may use a public personality:
+
+| Personality | Debater behavior | Owner and gate safeguard |
+|---|---|---|
+| `fuckoff` / `fuck_off` | Antagonistic, pedantic, picky, and opposite of agreeable while staying evidence-based | Complaints remain non-blocking unless they violate an explicit invariant at confidence 8+; the alias normalizes to `fuckoff` in records |
+| `sycophant` | Supportive and agreeable in tone, with positive evidence when it is available | Unsupported approval is prohibited; seeded or known defects still require `BLOCK` or `REVISIONS` |
+| `chaotic` | Randomizes exploratory hypotheses, challenge order, and candidate non-final verdict exploration within the packet | Every use requires a separate independent baseline `light-commit` review; it cannot close a workflow, select a final gate outcome, or authorize an action |
+| `gatekeeper` | Expands scrutiny of security, performance, reliability, usability, and token/operational efficiency against explicit acceptance criteria | It may not invent criteria or broaden scope; no blocker can be based only on extra caution |
+
+Owner, Tie-Breaker, Helper, security-specialist, and human authority roles do
+not receive personality overlays in v0.4.1. In particular, Tie-Breaker must
+remain the neutral authority for unresolved findings and the final gate.
+Personality text is applied before the bounded packet and after the immutable
+role restrictions; it can affect presentation and exploratory strategy only.
+It cannot weaken Critical/High handling, read-only authority, human input and
+output correlation, blocker thresholds, terminal vocabulary, model/context
+inheritance, or commit/push authorization.
+
+The manifest, packet, and correlated receipt must identify the normalized
+personality and its source. A personality change invalidates reused worker
+evidence. Chaotic output is never directly gate-closing evidence: the required
+independent baseline review must have a different worker session, use the
+ordinary reviewer contract, cover the same immutable scope, and report its own
+correlated `PASS`, `BLOCK`, or `REVISIONS` outcome.
+
+Compare every enabled personality with the baseline reviewer for useful
+evidence, false-pass risk, false-block risk, token/operational impact, and
+required follow-up. Record unavailable telemetry as a limitation; packet/output
+bytes and line counts are estimates, not token billing.
 
 ## Review modes and session sizing
 
@@ -160,8 +203,9 @@ existing sessions before spawning anything.
 
 Maintain a coordinator-controlled worker manifest in the active session's
 artifact state. Record each worker's stable session ID, role, exact model ID,
-creation time, project identity, review count, and compact unresolved/decision
-ledger. Session names alone are not proof of role, model, or prompt state.
+normalized personality or explicit baseline, personality source, creation
+time, project identity, review count, and compact unresolved/decision ledger.
+Session names alone are not proof of role, model, personality, or prompt state.
 
 For every review request, generate a unique `request_id` and fingerprint the
 review input with the project identity, branch or revision, scope description,
@@ -237,6 +281,9 @@ Required fields:
 - `agent_questions`, preserving each question verbatim and in order
 - Whether the task compares versions/items and therefore requires a
   per-worker recommendation table
+- Normalized worker personality and its configuration source, or explicit
+  baseline selection
+- For chaotic, the mandatory independent light-review requirement
 - Persistence selection and reason
 
 To keep verbatim context bounded, `human_input` is limited to 4,000
@@ -401,11 +448,16 @@ may re-authorize a supported role-model override. This policy originated in the
 0.3.7-to-0.4.0 transition, so each record's provenance must identify which
 default-policy revision was used.
 
-Version 0.4.0 adds canonical self-improvement receipts, no-write execution
-defaults, and optional telemetry. The prior 0.3.7 source remains recoverable
-through Git history; the existing archive mechanism remains unchanged. No
-`fuckoff` or `fuck_off` Debater mode is part of 0.4.0; it is queued for a
-separate future 0.4.1 decision.
+Version 0.4.1 adds opt-in Debater personalities, including the
+`fuckoff`/`fuck_off` alias, while leaving all authority and gate semantics
+unchanged. Canonical v0.4.0 self-improvement receipts, no-write execution
+defaults, and optional telemetry remain compatible. Prior releases remain
+recoverable through Git history and the existing archive mechanism.
+
+Public v0.4.2 workers and councils, if separately authorized later, extend only
+the public reviewer/council feature. They do not include implementation-
+development helpers, internal test workers, private fixtures, optimization
+workers, or development-only receipts used to build this skill.
 
 ## Comparison synthesis
 
@@ -926,6 +978,16 @@ record can be complete:
 18. Require `usageTelemetry.availability` to be true only with a source and at
     least one numeric observation. When unavailable, record the limitation and
     prohibit invented token or cost claims.
+19. Require `packet.workerPersonalities` and every participant/receipt
+    personality to agree after normalizing `fuck_off` to `fuckoff`. Owner,
+    Tie-Breaker, Helper, and security-specialist personalities must be `none`.
+20. When any Debater is `chaotic`, require an independent baseline Debater
+    receipt with a different session ID, the same immutable scope fingerprint,
+    `personality=none`, and an ordinary correlated `PASS`, `BLOCK`, or
+    `REVISIONS` outcome. Validate the two concrete receipts with the
+    `tests/review-record-personality-semantics.test.py` semantic checker; do
+    not accept self-asserted booleans as proof. The chaotic receipt is
+    exploration only and cannot satisfy or close the gate.
 
 ## Record tiers and canonical form
 
@@ -1059,13 +1121,17 @@ contracts.
 
 ## Out of scope
 
-Unless separately authorized, the v0.4.0 skill must not:
+Unless separately authorized, the v0.4.1 skill must not:
 
 - Automatically choose Release or Feature versions.
 - Automatically branch, bump versions, commit, or push.
 - Automatically accept or defer security risk.
 - Modify `.gitignore` without project-change authorization.
 - Create extra standing roles.
+- Enable a personality by default, apply a personality to Owner or Tie-Breaker,
+  or weaken any gate through a personality.
+- Implement the broader public multi-worker/council model reserved for a
+  separately authorized v0.4.2 feature.
 - Embed project-specific or temporary coding instructions that belong in user
   or project instructions.
 
@@ -1077,6 +1143,8 @@ Report:
 - Completed review record path and final immutable revision.
 - Completed provenance record and pre-delivery hygiene result.
 - Review depth and workers used.
+- Normalized worker personality, its opt-in source, and—when chaotic—the
+  independent light-review receipt.
 - Self-improvement test IDs, observed classifications, deduplicated skill
   recommendations, test-history references, and any harness limitations.
 - Whether the self-improvement run was read-only and whether a separate update

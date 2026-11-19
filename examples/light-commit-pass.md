@@ -4,7 +4,7 @@ Fictitious example only.
 
 ```json
 {
-  "skillVersion": "0.4.0",
+  "skillVersion": "0.4.1",
   "reviewMode": "light-commit",
   "receipt": {
     "requestId": "ckp-example-001",
@@ -12,6 +12,8 @@ Fictitious example only.
     "sessionId": "ephemeral-debater-001",
     "workerRole": "Debater",
     "model": "example-owner-model",
+    "personality": "none",
+    "independentLightReviewRequired": false,
     "project": "example-project",
     "branch": "feature/example",
     "reviewScopeFingerprint": "sha256:tree-and-diff-hash",
@@ -38,6 +40,14 @@ Fictitious example only.
     "agentQuestions": [],
     "humanInputCorrelation": "no human input supplied",
     "comparisonRequired": false,
+    "workerPersonalities": {
+      "debater": "none",
+      "owner": "none",
+      "tieBreaker": "none",
+      "helper": "none",
+      "securitySpecialist": "none"
+    },
+    "personalitySource": "baseline-omitted",
     "modelConfiguration": {
       "ownerSessionId": "owner-001",
       "exactModel": "example-owner-model",
@@ -65,8 +75,8 @@ Fictitious example only.
     "securityClassification": "none"
   },
   "participants": {
-    "owner": { "identity": "Owner", "session": "owner-001", "model": "example-owner-model" },
-    "debater": { "identity": "Debater", "session": "ephemeral-debater-001", "model": "example-owner-model" }
+    "owner": { "identity": "Owner", "session": "owner-001", "model": "example-owner-model", "personality": "none" },
+    "debater": { "identity": "Debater", "session": "ephemeral-debater-001", "model": "example-owner-model", "personality": "none" }
   },
   "ownerDelivery": {
     "classification": "DESIRED_INFORMATION_ACQUIRED",

@@ -6,7 +6,7 @@ Tie-Breaker, Helper, and optional security roles challenge, collect evidence,
 and gate decisions without silently taking implementation or publication
 authority.
 
-Version: **0.4.0**
+Version: **0.4.1**
 
 ## How it works
 
@@ -22,6 +22,28 @@ Owner then selects exactly one delivery outcome:
 
 Critical/High security findings, receipt correlation, read-only behavior,
 commit/push authority, and human decisions remain separate gates.
+
+## Optional review personalities
+
+Version 0.4.1 adds opt-in Debater behavior only. Choose `fuckoff` (or the
+`fuck_off` alias), `sycophant`, `chaotic`, or `gatekeeper` under
+`review.worker_personalities.debater` when a task benefits from that review
+style. Omitting the setting uses the ordinary baseline reviewer; no personality
+is the default.
+
+Personality changes tone and exploration, not authority or gate semantics.
+`chaotic` always triggers an independent baseline light review and cannot close
+or authorize a gate. Owner and Tie-Breaker never receive a personality.
+See [`reference/PERSONALITIES.md`](reference/PERSONALITIES.md),
+[`reference/CONFIG.md`](reference/CONFIG.md), and
+[`reference/ROLE_PROMPTS.md`](reference/ROLE_PROMPTS.md).
+
+## Public workers and councils
+
+A separately authorized v0.4.2 public multi-worker/council feature may extend
+reviewer and council functionality. It does not include implementation-
+development helpers, private test workers, optimization workers, or development
+receipts used to build this skill.
 
 ## Quick start
 
@@ -79,8 +101,8 @@ environment, browser, or identity evidence is a limitation or
 The workflow evolved through versioned review rounds for receipt correlation,
 dispositions, provenance, final gates, explicit terminal delivery, model/size
 inheritance, and self-improvement tests. Git history and the existing archive
-mechanism preserve prior material. The `fuckoff`/`fuck_off` Debater mode is intentionally queued for 0.4.1 and is
-not implemented.
+mechanism preserve prior material. Version 0.4.1 adds opt-in, non-default
+review personalities without changing gate or authority behavior.
 
 ## Public-release status
 
