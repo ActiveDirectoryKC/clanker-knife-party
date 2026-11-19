@@ -4,8 +4,9 @@ Formal workflow alias: Adversarial review.
 
 ## Identity and scope
 
-- Skill version: 0.3.7
-- Review mode: light-commit / full-final / security-specialist / tie-breaker
+- Skill version: 0.4.0
+- Review mode: light-commit / full-final / security-specialist / tie-breaker /
+  self-improvement-test
 - Review request ID:
 - Assignment ID:
 - Worker session ID:
@@ -29,6 +30,9 @@ Formal workflow alias: Adversarial review.
 - Terminal delivery outcome vocabulary:
   `ACTIONABLE_SUGGESTIONS` / `HUMAN_ADJUDICATION_REQUIRED` /
   `AUTHORIZATION_TO_UPDATE_REQUESTED` / `DESIRED_INFORMATION_ACQUIRED`
+- Usage telemetry available: yes / no
+- Telemetry source and input/output/token/cost observations:
+- Telemetry limitations (when unavailable):
 
 ## Provenance
 
@@ -60,11 +64,38 @@ Formal workflow alias: Adversarial review.
 | Worker/receipt | Recommended terminal delivery outcome | Evidence | Not final Owner delivery |
 |---|---|---|---|
 
+## Self-improvement test results
+
+| Case ID/title | Tested scope/fingerprint | Expected | Actual/evidence | Classification | Test-history reference |
+|---|---|---|---|---|---|
+
+| Deduplicated recommendation | Affected skill files/sections | Severity/confidence | Validation plan | Supporting cases |
+|---|---|---|---|---|
+
+## Self-improvement batch history
+
+| Batch | Seed/PRF input | Persisted size sequence | Selected case IDs | Before/after no-write fingerprint | Optimization receipt | Telemetry |
+|---:|---|---|---|---|---|---|
+
+Also record worker session/model/context/output sizing and whether each batch is
+a normal 3-5 case batch or an explained remainder. The final semantic check
+must compare before/after fingerprints exactly; differing values cannot have
+`noWriteComplete=true` or `noWriteTargetDelta=none`.
+
+Every case must appear once per cycle unless a concrete retry receipt explains
+the exception. Batch request, assignment, number, size, scope, model/sizing,
+selected cases, and processed ledger must match the persisted cycle plan.
+
 ## Comparison synthesis
 
 Required for version/item comparisons and multi-result change recommendations.
 
 | Worker/role | Scope | Recommended change or conclusion | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|---|
+
+For self-improvement tests, use:
+
+| Worker/role | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
 |---|---|---|---|---|---|
 
 Planned response: accept / fix / ask / adjudicate / defer. Defer only where

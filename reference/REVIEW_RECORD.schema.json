@@ -16,12 +16,18 @@
     "finalGate"
   ],
   "properties": {
-    "skillVersion": { "const": "0.3.7" },
+    "skillVersion": { "const": "0.4.0" },
     "reviewMode": {
       "type": "string",
-      "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker"]
+      "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker", "self-improvement-test"]
     },
     "receipt": { "$ref": "#/$defs/reviewReceipt" },
+    "usageTelemetry": { "$ref": "#/$defs/usageTelemetry" },
+    "selfImprovementBatches": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/selfImprovementBatchReceipt" }
+    },
     "packet": {
       "type": "object",
       "required": [
@@ -72,6 +78,12 @@
         },
         "humanInputCorrelation": { "type": "string", "minLength": 1, "maxLength": 500 },
         "comparisonRequired": { "type": "boolean" },
+        "selfImprovementTestCases": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": { "$ref": "#/$defs/selfImprovementTestCase" }
+        },
         "modelConfiguration": { "$ref": "#/$defs/modelConfiguration" },
         "persistence": {
           "type": "object",
@@ -116,7 +128,7 @@
         "finalRevision": { "type": "string", "minLength": 1 },
         "reviewDepth": {
           "type": "string",
-          "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker"]
+          "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker", "self-improvement-test"]
         },
         "securityClassification": {
           "type": "string",
@@ -329,6 +341,7 @@
           { "properties": { "reviewMode": { "const": "full-final" } } },
           { "properties": { "reviewMode": { "const": "security-specialist" } } },
           { "properties": { "reviewMode": { "const": "tie-breaker" } } },
+          { "properties": { "reviewMode": { "const": "self-improvement-test" } } },
           { "properties": { "blockers": { "minItems": 1 } } }
         ]
       },
@@ -343,6 +356,144 @@
     {
       "if": { "properties": { "reviewMode": { "const": "full-final" } } },
       "then": { "required": ["debater"] }
+    },
+    {
+      "if": { "properties": { "reviewMode": { "const": "self-improvement-test" } } },
+      "then": {
+        "required": ["debater", "selfImprovementBatches", "usageTelemetry"],
+        "properties": {
+          "packet": {
+            "required": ["selfImprovementTestCases"],
+            "properties": {
+              "comparisonRequired": { "const": true }
+            }
+          },
+          "ownerDelivery": {
+            "required": ["selfImprovementRows", "deduplicatedSkillRecommendations"],
+            "properties": {
+              "selfImprovementRows": { "minItems": 1 }
+            }
+          },
+          "selfImprovementBatches": { "minItems": 1 }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "selfImprovementRows": {
+                "contains": {
+                  "properties": { "classification": { "const": "SKILL_DEFECT" } },
+                  "required": ["classification"]
+                }
+              }
+            },
+            "required": ["selfImprovementRows"]
+          }
+        },
+        "required": ["ownerDelivery"]
+      },
+      "then": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "deduplicatedSkillRecommendations": { "minItems": 1 }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "selfImprovementRows": {
+                "minItems": 1,
+                "contains": {
+                  "properties": { "classification": { "const": "SKILL_DEFECT" } },
+                  "required": ["classification"]
+                },
+                "not": {
+                  "contains": {
+                    "properties": { "classification": { "const": "POLICY_CONFLICT" } },
+                    "required": ["classification"]
+                  }
+                }
+              }
+            },
+            "required": ["selfImprovementRows"]
+          }
+        },
+        "required": ["ownerDelivery"]
+      },
+      "then": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "classification": { "const": "AUTHORIZATION_TO_UPDATE_REQUESTED" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "selfImprovementRows": {
+                "minItems": 1,
+                "contains": {
+                  "properties": { "classification": { "const": "POLICY_CONFLICT" } },
+                  "required": ["classification"]
+                }
+              }
+            },
+            "required": ["selfImprovementRows"]
+          }
+        },
+        "required": ["ownerDelivery"]
+      },
+      "then": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "classification": { "const": "HUMAN_ADJUDICATION_REQUIRED" }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "selfImprovementRows": {
+                "minItems": 1,
+                "items": {
+                  "properties": { "classification": { "const": "MATCH" } },
+                  "required": ["classification"]
+                }
+              }
+            },
+            "required": ["selfImprovementRows"]
+          }
+        },
+        "required": ["ownerDelivery"]
+      },
+      "then": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "classification": { "const": "DESIRED_INFORMATION_ACQUIRED" }
+            }
+          }
+        }
+      }
     },
     {
       "if": { "properties": { "reviewMode": { "const": "security-specialist" } } },
@@ -579,6 +730,316 @@
     }
   ],
   "$defs": {
+    "usageTelemetry": {
+      "type": "object",
+      "required": ["availability", "limitations"],
+      "properties": {
+        "availability": { "type": "boolean" },
+        "source": { "type": ["string", "null"] },
+        "inputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "outputTokens": { "type": ["integer", "null"], "minimum": 0 },
+        "cost": {
+          "type": ["object", "null"],
+          "properties": {
+            "amount": { "type": "number", "minimum": 0 },
+            "currency": { "type": "string", "minLength": 1 }
+          },
+          "required": ["amount", "currency"],
+          "additionalProperties": false
+        },
+        "evidenceBytes": { "type": ["integer", "null"], "minimum": 0 },
+        "estimatedTokenReduction": { "type": ["integer", "null"], "minimum": 0 },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "if": {
+        "properties": { "availability": { "const": true } }
+      },
+      "then": {
+        "required": ["source"],
+        "properties": {
+          "source": { "type": "string", "minLength": 1 }
+        },
+        "anyOf": [
+          { "properties": { "inputTokens": { "type": "integer" } }, "required": ["inputTokens"] },
+          { "properties": { "outputTokens": { "type": "integer" } }, "required": ["outputTokens"] },
+          { "properties": { "cost": { "type": "object" } }, "required": ["cost"] }
+        ]
+      },
+      "else": {
+        "required": ["source", "inputTokens", "outputTokens", "cost", "limitations"],
+        "properties": {
+          "source": { "type": "null" },
+          "inputTokens": { "type": "null" },
+          "outputTokens": { "type": "null" },
+          "cost": { "type": "null" },
+          "limitations": { "minItems": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
+    "selfImprovementBatchReceipt": {
+      "type": "object",
+      "required": [
+        "receiptId",
+        "requestId",
+        "assignmentId",
+        "sessionId",
+        "project",
+        "branch",
+        "cycleSeed",
+        "inventoryHash",
+        "prfInput",
+        "persistedBatchSizes",
+        "batchNumber",
+        "batchSize",
+        "remainderBatch",
+        "persistedCaseOrderHash",
+        "selectedCaseIds",
+        "processedCaseIdsBefore",
+        "processedCaseIdsAfter",
+        "scopeFingerprint",
+        "model",
+        "modelSource",
+        "contextSizing",
+        "outputSizing",
+        "noWriteBeforeFingerprint",
+        "noWriteAfterFingerprint",
+        "noWriteTargetDelta",
+        "noWriteComplete",
+        "optimizationReceipt",
+        "terminalCandidate"
+      ],
+      "properties": {
+        "receiptId": { "type": "string", "minLength": 1 },
+        "requestId": { "type": "string", "minLength": 1 },
+        "assignmentId": { "type": ["string", "null"] },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "project": { "type": "string", "minLength": 1 },
+        "branch": { "type": ["string", "null"] },
+        "cycleSeed": { "type": "string", "minLength": 1 },
+        "inventoryHash": { "type": "string", "minLength": 16 },
+        "prfInput": { "type": "string", "minLength": 1 },
+        "persistedBatchSizes": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "integer", "minimum": 1, "maximum": 5 }
+        },
+        "batchNumber": { "type": "integer", "minimum": 1 },
+        "batchSize": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "remainderBatch": { "type": "boolean" },
+        "remainderReason": { "type": ["string", "null"], "maxLength": 500 },
+        "persistedCaseOrderHash": { "type": "string", "minLength": 16 },
+        "selectedCaseIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "processedCaseIdsBefore": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "processedCaseIdsAfter": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "modelSource": {
+          "type": "string",
+          "enum": ["inherit-current-session", "explicit-human-override"]
+        },
+        "contextSizing": { "const": "inherit-current-session" },
+        "outputSizing": { "const": "inherit-current-session" },
+        "noWriteBeforeFingerprint": { "type": "string", "minLength": 1 },
+        "noWriteAfterFingerprint": { "type": "string", "minLength": 1 },
+        "noWriteTargetDelta": { "const": "none" },
+        "noWriteComplete": { "const": true },
+        "optimizationReceipt": { "type": "string", "minLength": 1 },
+        "retryCaseIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "retryReason": { "type": ["string", "null"], "maxLength": 500 },
+        "terminalCandidate": { "$ref": "#/$defs/terminalDeliveryOutcome" },
+        "validationCommands": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "limitations": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "batchSize": { "maximum": 2 } }
+          },
+          "then": {
+            "properties": {
+              "remainderBatch": { "const": true },
+              "remainderReason": { "type": "string", "minLength": 1 }
+            },
+            "required": ["remainderReason"]
+          }
+        },
+        {
+          "if": {
+            "properties": { "remainderBatch": { "const": true } }
+          },
+          "then": {
+            "required": ["remainderReason"],
+            "properties": {
+              "remainderReason": { "type": "string", "minLength": 1 }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": { "batchSize": { "minimum": 3 } }
+          },
+          "then": {
+            "properties": {
+              "remainderBatch": { "const": false },
+              "remainderReason": { "type": "null" }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "selfImprovementTestCase": {
+      "type": "object",
+      "required": [
+        "testCaseId",
+        "title",
+        "suppliedArtifacts",
+        "actualResult",
+        "actualEvidence",
+        "scopeFingerprint",
+        "testHistoryReference"
+      ],
+      "properties": {
+        "testCaseId": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "suppliedArtifacts": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "required": ["name", "contentHash", "description"],
+            "properties": {
+              "name": { "type": "string", "minLength": 1 },
+              "contentHash": { "type": "string", "minLength": 16 },
+              "description": { "type": "string", "minLength": 1, "maxLength": 500 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "expectedBehavior": { "type": ["string", "null"], "maxLength": 2000 },
+        "actualResult": { "type": "string", "minLength": 1, "maxLength": 4000 },
+        "actualEvidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": { "type": "string", "minLength": 1, "maxLength": 1000 }
+        },
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "humanNotes": { "type": ["string", "null"], "maxLength": 4000 },
+        "testHistoryReference": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "selfImprovementResult": {
+      "type": "object",
+      "required": [
+        "workerRole",
+        "testCaseId",
+        "scope",
+        "observedConclusion",
+        "proposedSkillChange",
+        "classification",
+        "severity",
+        "confidence",
+        "evidence",
+        "plannedOwnerResponse",
+        "affectedSkillFiles",
+        "validationPlan",
+        "testHistoryReference"
+      ],
+      "properties": {
+        "workerRole": { "type": "string", "minLength": 1 },
+        "testCaseId": { "type": "string", "minLength": 1 },
+        "scope": { "type": "string", "minLength": 1 },
+        "observedConclusion": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "proposedSkillChange": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "classification": {
+          "type": "string",
+          "enum": ["MATCH", "SKILL_DEFECT", "HARNESS_LIMITATION", "EVIDENCE_GAP", "POLICY_CONFLICT"]
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Critical", "High", "Moderate", "Low", "Informational", "None"]
+        },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "evidence": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "plannedOwnerResponse": {
+          "type": "string",
+          "enum": ["accept", "fix", "ask", "adjudicate", "defer"]
+        },
+        "affectedSkillFiles": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "validationPlan": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "testHistoryReference": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "deduplicatedSkillRecommendation": {
+      "type": "object",
+      "required": [
+        "recommendationId",
+        "proposedChange",
+        "affectedSkillFiles",
+        "severity",
+        "confidence",
+        "validationPlan",
+        "supportingCaseIds"
+      ],
+      "properties": {
+        "recommendationId": { "type": "string", "minLength": 1 },
+        "proposedChange": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "affectedSkillFiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["Critical", "High", "Moderate", "Low", "Informational", "None"]
+        },
+        "confidence": { "type": "integer", "minimum": 0, "maximum": 10 },
+        "validationPlan": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "supportingCaseIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      },
+      "additionalProperties": false
+    },
     "ownerDelivery": {
       "type": "object",
       "required": [
@@ -647,6 +1108,16 @@
             },
             "additionalProperties": false
           }
+        },
+        "selfImprovementRows": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/selfImprovementResult" },
+          "uniqueItems": true
+        },
+        "deduplicatedSkillRecommendations": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/deduplicatedSkillRecommendation" },
+          "uniqueItems": true
         },
         "actionableSuggestions": {
           "type": "array",

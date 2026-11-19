@@ -89,6 +89,9 @@ major_change_triggers:
   identity are verifiable; otherwise ask for current-session confirmation.
 - Unknown keys or invalid types/ranges fail closed and require clarification;
   they are never ignored.
+- `self-improvement-test` is an available review mode, not a configuration
+  permission to edit the skill. It requires read-only case processing and a
+  separate update authorization after recommendations.
 - Overrides cannot authorize workers to edit, commit, push, accept risk, or
   defer Critical/High findings.
 - The workflow itself, not configuration, defines push authorization and human

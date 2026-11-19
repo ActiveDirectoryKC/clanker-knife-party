@@ -26,6 +26,19 @@ worker results. Complete one row per sub-worker or role.
 | Worker/role | Scope | Recommended change or conclusion | Severity/confidence | Evidence | Planned Owner response |
 |---|---|---|---|---|---|
 
+For `self-improvement-test`, use:
+
+| Worker/role | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|---|
+
+- Test-history/reproducibility references:
+- Deduplication summary:
+- Skill defect versus harness limitation rationale:
+- Proposed self-change files/sections and exclusions:
+- Canonical batch receipt IDs:
+- No-write before/after fingerprint:
+- Optional telemetry or explicit unavailable limitation:
+
 ## Owner terminal delivery synthesis
 
 - Candidate outcomes from each worker:
@@ -64,6 +77,7 @@ authority question, or evidence gap, select a different terminal delivery.
 - Evidence:
 - Validation plan:
 - Explicit request to proceed:
+- Confirmed read-only/no self-edit result:
 
 ### `DESIRED_INFORMATION_ACQUIRED`
 

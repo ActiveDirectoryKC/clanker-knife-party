@@ -3,13 +3,22 @@
 /.vs/
 
 /archive/
-/tests/
+/tests/*
+!/tests/TEST_WORKER_INSTRUCTIONS.md
+!/tests/GENERAL_TEST_PROMPT.md
+!/tests/OPTIMIZATION_INSTRUCTIONS.md
+!/tests/SELF_IMPROVEMENT_RECOMMENDATION.md
 
 /.DS_Store
 /Desktop.ini
 /Thumbs.db
 *.swp
 *~
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+node_modules/
 
 /OWNER_DISPOSITION.md
 /SecurityRisks.md
