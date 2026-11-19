@@ -4,14 +4,14 @@ Fictitious example only.
 
 ```json
 {
-  "skillVersion": "0.5.2",
+  "skillVersion": "0.5.3",
   "reviewMode": "light-commit",
   "receipt": {
     "requestId": "ckp-example-001",
     "assignmentId": null,
     "sessionId": "ephemeral-debater-001",
     "workerRole": "Debater",
-    "model": "example-owner-model",
+    "model": "mai-code-2-flash",
     "personality": "none",
     "independentLightReviewRequired": false,
     "project": "example-project",
@@ -50,7 +50,7 @@ Fictitious example only.
     "personalitySource": "baseline-omitted",
     "modelConfiguration": {
       "ownerSessionId": "owner-001",
-      "exactModel": "example-owner-model",
+      "exactModel": "mai-code-2-flash",
       "modelSource": "inherit-current-session",
       "contextSizing": "inherit-current-session",
       "outputSizing": "inherit-current-session",
@@ -75,15 +75,43 @@ Fictitious example only.
     "securityClassification": "none"
   },
   "participants": {
-    "owner": { "identity": "Owner", "session": "owner-001", "model": "example-owner-model" },
-    "debater": { "identity": "Debater", "session": "ephemeral-debater-001", "model": "example-owner-model" }
+    "owner": { "identity": "Owner", "session": "owner-001", "model": "mai-code-2-flash" },
+    "debater": { "identity": "Debater", "session": "ephemeral-debater-001", "model": "mai-code-2-flash" }
   },
   "ownerDelivery": {
     "classification": "DESIRED_INFORMATION_ACQUIRED",
     "summary": "The bounded validation change satisfies the reviewed invariant.",
+    "artifactHandoff": {
+      "artifactKind": "review-record",
+      "artifactDestination": {
+        "type": "workspace-path",
+        "reference": "reference/review-record.json"
+      },
+      "path": "reference/review-record.json",
+      "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "revision": "example-final-tree",
+      "changeStatus": "created",
+      "createdBeforeCompletion": true,
+      "verificationStatus": "verified",
+      "ownerHandoff": {
+        "status": "delivered",
+        "destination": "execution-thread",
+        "reference": "example-execution-thread"
+      },
+      "publish": {
+        "status": "not_requested",
+        "reference": null
+      },
+      "blocker": null
+    },
     "workerCandidates": [
       {
         "workerRole": "Debater",
+        "workerName": "Ephemeral Debater 001",
+        "sessionId": "ephemeral-debater-001",
+        "personality": "baseline",
+        "model": "mai-code-2-flash",
+        "effortSize": "low",
         "receiptId": "ckp-example-001",
         "recommendedClassification": "DESIRED_INFORMATION_ACQUIRED",
         "evidence": "PASS receipt and parser validation result."
@@ -129,4 +157,5 @@ Fictitious example only.
 
 No full provenance or OWNER_DISPOSITION artifact is required because there are
 no findings and no security trigger. A finding would upgrade this review to
-`full-final` and require the full record.
+`full-final` and require the full record. The example hash is illustrative; a
+real record must pass `reference/validate_artifact_handoff.py`.

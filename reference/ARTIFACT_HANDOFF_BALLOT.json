@@ -1,0 +1,140 @@
+{
+  "recordType": "local-artifact-validation-ballot",
+  "skillVersion": "0.5.3",
+  "scope": {
+    "branch": "0.5.3",
+    "baseRevision": "ab2dfb8",
+    "finalRevision": "worktree-sha256:caf65785720fbda897416837b62d605095176dd7c7723fd14c0f807c1f345c6c",
+    "fingerprintMethod": "SHA-256 over sorted UTF-8 repository-relative paths and raw file bytes, with NUL separators.",
+    "fingerprintIncludes": [
+      ".gitignore",
+      "README.md",
+      "SKILL.md",
+      "examples/light-commit-pass.md",
+      "examples/review-personalities.md",
+      "reference/CONFIG.md",
+      "reference/CONFIG.schema.json",
+      "reference/COPILOT_ADAPTER.md",
+      "reference/DEBATER.md",
+      "reference/DEBATE_CONTINUATION.md",
+      "reference/OWNER_DISPOSITION.md",
+      "reference/PERSONALITIES.md",
+      "reference/RECORDS.md",
+      "reference/REVIEW_RECORD.md",
+      "reference/REVIEW_RECORD.schema.json",
+      "reference/ROLE_PROMPTS.md",
+      "reference/SECURITY.md",
+      "reference/SELF_IMPROVEMENT_TEST.md",
+      "reference/WORKER_LIFECYCLE.md",
+      "reference/validate_artifact_handoff.py",
+      "tests/GENERAL_TEST_PROMPT.md",
+      "tests/TEST_WORKER_INSTRUCTIONS.md",
+      "tests/artifact-handoff-contract.test.py",
+      "tests/ballot-attribution-contract.test.py",
+      "tests/personality-contract.test.py"
+    ],
+    "fingerprintExcludes": [
+      "reference/ARTIFACT_HANDOFF_REVIEW.md",
+      "reference/ARTIFACT_HANDOFF_BALLOT.json",
+      "reference/validate_no_write_receipts.py"
+    ],
+    "exclusionReason": "Review and ballot avoid self-reference; validate_no_write_receipts.py is independent existing work outside this implementation scope."
+  },
+  "ballot": {
+    "ownerOutcome": "PASS",
+    "scope": "Requested 0.5.3 artifact/result-handoff, ballot attribution, model defaults and Project polling implementation and focused validation only",
+    "independentDebater": "not_run",
+    "featureFinalGate": "not_run",
+    "commitAuthorized": false,
+    "pushAuthorized": false,
+    "mergeAuthorized": false
+  },
+  "ballots": [
+    {
+      "workerRole": "Owner",
+      "workerName": "Implement 0.5.3 handoff",
+      "sessionId": "f80aed24-a5df-40f0-894c-2e7faa41d683",
+      "personality": "baseline",
+      "model": "not_exposed: Auto mode does not expose the concrete model ID",
+      "effortSize": null,
+      "outcome": "PASS",
+      "evidence": "Direct review and focused model/polling policy, artifact, attribution, personality, and receipt tests passed."
+    }
+  ],
+  "testCases": [
+    { "id": "C1", "result": "PASS", "summary": "Exact artifact kind and destination are required." },
+    { "id": "C2", "result": "PASS", "summary": "Create/update timing and exact path, SHA-256, and revision are verified." },
+    { "id": "C3", "result": "PASS", "summary": "Missing path and credential are recorded as capability-specific blockers." },
+    { "id": "C4", "result": "PASS", "summary": "Failed publish cannot pass delivery or be normalized as success." }
+  ],
+  "validation": [
+    {
+      "command": "python -m json.tool reference\\CONFIG.schema.json",
+      "result": "PASS, exit 0"
+    },
+    {
+      "command": "python -m json.tool reference\\REVIEW_RECORD.schema.json",
+      "result": "PASS, exit 0"
+    },
+    {
+      "command": "python -B tests\\artifact-handoff-contract.test.py",
+      "result": "PASS, exit 0"
+    },
+    {
+      "command": "python -B tests\\ballot-attribution-contract.test.py",
+      "result": "PASS, exit 0"
+    },
+    {
+      "command": "python -B reference\\validate_artifact_handoff.py reference\\ARTIFACT_HANDOFF_BALLOT.json",
+      "result": "PASS, exit 0"
+    },
+    {
+      "command": "python -B tests\\personality-contract.test.py",
+      "result": "PASS, exit 0"
+    },
+    {
+      "command": "python -B tests\\review-record-personality-semantics.test.py --self-test",
+      "result": "PASS, exit 0"
+    },
+    {
+      "command": "git diff --check",
+      "result": "PASS, exit 0"
+    }
+  ],
+  "limitations": [
+    "The jsonschema package is unavailable, so full JSON Schema validation was not run; schema JSON parsing and focused schema-contract assertions passed.",
+    "This session's actual Owner model and effort are not exposed; the selected defaults cannot be verified for this session and no worker was dispatched under the new model policy.",
+    "Project polling is a documented host-dependent contract, not an exercised timer implementation; no live Project worker was polled.",
+    "The named 0.5.3-ARTIFACT-HANDOFF-RECOMMENDATION.md was absent from the checkout; implementation followed the explicit acceptance criteria in the request."
+  ],
+  "ownerDelivery": {
+    "classification": "DESIRED_INFORMATION_ACQUIRED",
+    "artifactHandoff": {
+      "artifactKind": "review-record",
+      "artifactDestination": {
+        "type": "workspace-path",
+        "reference": "ARTIFACT_HANDOFF_REVIEW.md"
+      },
+      "path": "ARTIFACT_HANDOFF_REVIEW.md",
+      "sha256": "86948bc07fd09c9607447ddebba7dd0c86f46ed7974e466c479751c381e309d1",
+      "revision": "worktree-sha256:caf65785720fbda897416837b62d605095176dd7c7723fd14c0f807c1f345c6c",
+      "changeStatus": "created",
+      "createdBeforeCompletion": true,
+      "verificationStatus": "verified",
+      "ownerHandoff": {
+        "status": "delivered",
+        "destination": "execution-thread",
+        "reference": "f80aed24-a5df-40f0-894c-2e7faa41d683"
+      },
+      "publish": {
+        "status": "not_requested",
+        "reference": null
+      },
+      "blocker": null
+    }
+  },
+  "artifactDeliveryGate": {
+    "outcome": "PASS",
+    "scope": "local review artifact handoff verification only"
+  }
+}

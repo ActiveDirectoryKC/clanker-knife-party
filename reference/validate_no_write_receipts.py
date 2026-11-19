@@ -1,9 +1,10 @@
+import hashlib
 import json
 import sys
 from pathlib import Path
 
-if len(sys.argv) != 2:
-    print("Usage: python -B reference/validate_no_write_receipts.py <record.json>", file=sys.stderr)
+if len(sys.argv) not in (2, 3):
+    print("Usage: python -B reference/validate_no_write_receipts.py <record.json> [target-scope]", file=sys.stderr)
     sys.exit(2)
 
 record_path = Path(sys.argv[1])
@@ -71,6 +72,15 @@ for index, batch in enumerate(batches):
         errors.append(label + ".noWriteTargetDelta must equal 'none'.")
     if batch.get("noWriteComplete") is not True:
         errors.append(label + ".noWriteComplete must be true.")
+    for field in (
+        "noWriteTargetScope",
+        "noWriteSnapshotSource",
+        "noWriteSnapshotSourceEventId",
+    ):
+        if not isinstance(batch.get(field), str) or not batch.get(field):
+            errors.append(label + "." + field + " must be a nonempty host-generated value.")
+    if batch.get("noWriteSnapshotResolution") != "authenticated":
+        errors.append(label + ".noWriteSnapshotResolution must equal 'authenticated'.")
 
     receipt_id = batch.get("optimizationReceipt")
     if not isinstance(receipt_id, str) or not receipt_id:

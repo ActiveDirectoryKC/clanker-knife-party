@@ -3,7 +3,7 @@
 Run a read-only `self-improvement-test` for the cases selected by
 `TEST_WORKER_INSTRUCTIONS.md`.
 
-Use the exact current Owner model and harness-supported sizing. Read the
+Use the selected role model policy and harness-supported sizing. Read the
 selected per-case prompt under `tests/TestCases/` and neighboring fixtures.
 Resolve paths from the repository root; do not silently repair a missing
 inventory or treat an empty inventory as success. Resolve contradictions in

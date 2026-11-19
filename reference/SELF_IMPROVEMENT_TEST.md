@@ -58,6 +58,9 @@ Canonical batch receipt fragment:
   "requestId": "sit-cycle-001-batch-001-request",
   "assignmentId": null,
   "sessionId": "worker-session-id",
+  "workerRole": "Helper",
+  "workerName": "Self-improvement Helper 001",
+  "personality": "baseline",
   "project": "example/repository",
   "branch": "main",
   "cycleSeed": "example-seed",
@@ -74,6 +77,7 @@ Canonical batch receipt fragment:
   "processedCaseIdsAfter": ["CASE-01", "CASE-02", "CASE-03", "CASE-04"],
   "scopeFingerprint": "sha256:scope-reference",
   "model": "exact-current-owner-model",
+  "effortSize": null,
   "modelSource": "inherit-current-session",
   "contextSizing": "inherit-current-session",
   "outputSizing": "inherit-current-session",
@@ -88,10 +92,28 @@ Canonical batch receipt fragment:
 }
 ```
 
+## Artifact and result handoff
+
+Before the Owner selects the terminal delivery, create or update the exact
+requested result artifact and identify its `artifactKind` and
+`artifactDestination`. Verify its exact path, SHA-256 content hash, and
+revision against `scope.finalRevision`; record whether the artifact was
+created or updated before completion. Hand the verified artifact to the Owner
+or execution thread, recording the exact recipient/reference and handoff
+status.
+
+Record a missing credential, inaccessible/missing path, unavailable
+verification capability, or unavailable publish capability as a blocker for
+that capability. A requested publish failure must remain a blocked delivery;
+it cannot be normalized to `DESIRED_INFORMATION_ACQUIRED` or another
+success-shaped completion. If publication was not requested, record
+`not_requested` rather than implying it succeeded. Validate completed records
+with `reference/validate_artifact_handoff.py`.
+
 For comparisons, begin the Owner synthesis with:
 
-| Worker/role | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
-|---|---|---|---|---|---|---|
+| Worker role | Worker/session name | Session ID | Personality | Model | Effort/size | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
 Do not edit the skill or target during the test. Do not weaken C/H, correlation,
 read-only, push, commit, or authority gates. If recommendations are equivalent,
@@ -121,10 +143,11 @@ Owner first classifies each observed result:
 
 Use a read-only Debater comparison when the case recommends a policy,
 template, schema, prompt, or workflow change. Owner then deduplicates equivalent
-recommendations and presents the self-improvement table:
+recommendations and presents the self-improvement table, preserving worker
+identity/personality/model/sizing attribution on each row:
 
-| Worker/role | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
-|---|---|---|---|---|---|---|
+| Worker role | Worker/session name | Session ID | Personality | Model | Effort/size | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
 Recommendations must name the exact affected skill files/sections, the bounded
 change, a validation plan, the tested revision fingerprint, and a test-history
@@ -152,7 +175,11 @@ rollback mechanisms preserve prior skill versions; do not silently select a
 Release, Feature, or Patch number.
 
 Each cycle must produce canonical self-improvement batch receipts and a cycle
-history. A batch receipt correlates the request/assignment, seed, inventory
+history. Every ballot/result row records the worker role, worker/session name,
+session ID, normalized personality (`baseline` when no overlay is active),
+model, and exposed effort/size. Use `not_exposed` or `null` where the harness
+does not expose metadata; do not infer a worker identity or model. A batch
+receipt correlates the request/assignment, seed, inventory
 hash, batch number and size, persisted batch-size sequence and PRF input, exact
 ordered case IDs, processed-case ledger, scope fingerprint, model/sizing,
 read-only execution evidence, validation, optimization result, and optional
@@ -168,6 +195,10 @@ Self-improvement execution is no-write-by-default. Copy or redirect generated
 output, bytecode, caches, temporary files, logs, and interpreter state outside
 the target tree; prefer sandbox/temp directories and interpreter no-write
 flags. Before and after execution, hash or otherwise verify the target scope.
+A receipt must name the target scope, host snapshot source, source event ID,
+and authenticated snapshot resolution. Equal fingerprints alone are
+insufficient proof; require host snapshot records establishing no target bytes,
+names, metadata, or revision changed.
 A transient write, tool-created cache, or cleanup action does not become a
 successful read-only run unless the final before/after state proves no target
 delta. If safe no-write execution cannot be established, classify the case as

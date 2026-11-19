@@ -10,6 +10,9 @@
 !/tests/SELF_IMPROVEMENT_RECOMMENDATION.md
 !/tests/personality-contract.test.py
 !/tests/review-record-personality-semantics.test.py
+!/tests/artifact-handoff-contract.test.py
+!/tests/ballot-attribution-contract.test.py
+!/tests/ballot-attribution-contract.test.py
 
 /.DS_Store
 /Desktop.ini

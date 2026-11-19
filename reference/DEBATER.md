@@ -22,6 +22,11 @@ normalized personality and independent-light-review requirement in the
 receipt. Personality overlays are opt-in and cannot alter authority or gates.
 request_id; assignment_id; session_id; worker_role=Debater; model; project;
 branch; review_scope_fingerprint; round; outcome.
+Whenever the result is represented in a ballot/result row, identify the
+worker/session name as well as role and session ID, use normalized personality
+(`baseline` when no overlay is active), include the model, and include exposed
+effort/context/output sizing. Use `not_exposed` or `null` for unavailable
+metadata; never infer it.
 Preserve the exact request, assignment, session/project/branch, scope
 fingerprint, round, role/model, and outcome vocabulary. If Owner requests
 delivery retransmission, return the original substantive result without

@@ -63,7 +63,8 @@ state; do not blindly resend or use another transport to bypass the limit.
 
 1. Prefer a completion notification; when status polling is needed, use
    status-only checks on the configured schedule, or delays of 5, 15, 30 and
-   50 seconds by default, once. Each configured delay is at least 5 seconds,
+   50 seconds by default outside Projects, once. The Project default is below.
+   Each configured delay is at least 5 seconds,
    at most 50 seconds, and nondecreasing. Do not repeatedly retrieve full
    history or busy-wait. A still-running worker with observed activity remains
    pending; use a supported wakeup and the configured stall deadline rather
@@ -87,6 +88,12 @@ state; do not blindly resend or use another transport to bypass the limit.
    report the exact missing evidence, attempted recovery, remaining work and
    safe next action. Do not create a replacement, recompute the review, consume
    a negotiation round, or infer a verdict in this recovery sequence.
+
+For Project execution, the default status schedule is 5, 5, 10, 10, 10, 30,
+30, 30, and 50 seconds, then 50 seconds while required work remains. Use a
+host-supported timed pause/wakeup, bounded by the stall deadline. If no such
+capability exists, report a resumable blocker. Waiting status output is limited
+to `Status [worker] [wait period]`; do not suppress blockers or final outcomes.
 
 An actively running worker that exceeds the configured no-activity stall
 deadline is a blocker; the default is ten minutes. If polling or deadline
@@ -119,3 +126,19 @@ current-session commit and push authorization. A completed iteration does not
 authorize a subsequent edit, commit, push, risk acceptance, or merge outside
 the approved scope. If an allowed early stop leaves a gate unresolved, report
 the blocker rather than `COMPLETE`.
+
+## Artifact and result handoff
+
+Before reporting `COMPLETE`, create or update the exact completion artifact.
+Record its specific kind and destination, exact path, SHA-256, and final
+revision. Verify that the path resolves, the current bytes match the hash, and
+the artifact revision equals the completed scope revision. Deliver the verified
+artifact to the Owner or the execution thread and record that destination and
+handoff result; a worker result or a message that merely says an artifact is
+available is not the handoff.
+
+If a needed credential, destination path, verification capability, or publish
+capability is unavailable, record the corresponding capability-specific
+blocker and use `INCOMPLETE_WITH_BLOCKER`. A failed requested publish is never
+successful completion, even if the artifact was created locally. Do not infer
+that a local artifact was published or received.

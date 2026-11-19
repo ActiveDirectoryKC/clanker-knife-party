@@ -6,12 +6,12 @@ Tie-Breaker, Helper, and optional security roles challenge, collect evidence,
 and gate decisions without silently taking implementation or publication
 authority.
 
-Version: **0.5.2**
+Version: **0.5.3**
 
 ## How it works
 
 Every review uses a correlated request, immutable scope fingerprint, bounded
-evidence packet, exact current-Owner model policy, and explicit outcome
+evidence packet, recorded model policy, and explicit outcome
 vocabulary. Worker `PASS`, `BLOCK`, or `REVISIONS` results are evidence. The
 Owner then selects exactly one delivery outcome:
 
@@ -30,7 +30,8 @@ durable checkpoint and a supported coordinator wakeup.
 
 ## Optional review personalities
 
-Version 0.5.2 retains the opt-in Debater personality feature from 0.4.1.
+Version 0.5.3 retains the opt-in Debater personality feature from 0.4.1 and
+requires exact artifact and result handoffs before completion.
 Choose `fuckoff`, `sycophant`, `chaotic`, or `gatekeeper` explicitly for the
 Debater through `review.worker_personalities.debater`. The omitted/null setting
 uses the ordinary baseline reviewer.
@@ -42,11 +43,16 @@ A future public worker/council feature would include public reviewer/council
 behavior only. It would not include implementation-development helpers,
 private test workers, optimization workers, or development receipts.
 
-A personality changes tone and exploratory strategy only. It cannot alter
-authority, evidence thresholds, read-only rules, model/sizing inheritance,
+A personality changes tone and exploratory strategy and, for `fuckoff` and
+`sycophant`, selects the creative-model default. It cannot alter
+authority, evidence thresholds, read-only rules, context/output sizing,
 terminal outcomes, severity policy, or commit/push authorization. `chaotic`
 requires a separate independent baseline Debater review over the same immutable
 scope. See [`reference/PERSONALITIES.md`](reference/PERSONALITIES.md).
+
+The Owner defaults to `mai-code-2-flash` at low effort. Neutral roles inherit
+the actual Owner model and effort; `fuckoff` and `sycophant` default to
+`claude-haiku-5.5` at low effort. Record actual, not assumed, model metadata.
 
 ## Quick start
 
@@ -80,6 +86,14 @@ The repository uses read-only controls and fixtures for seeded correctness
 defects, prompt-injection resistance, role/authority boundaries, security
 scope, specification and Active Directory reviews, PowerShell behavior, and
 Python behavior. These tests provide evidence, not exhaustive validation.
+Version 0.5.3 adds a deterministic artifact-handoff validator and C1-C4
+coverage for exact artifact identity, verification, blockers, and publish
+failures. Run `python -B tests/artifact-handoff-contract.test.py` and validate
+completed records with `python -B reference/validate_artifact_handoff.py
+<record.json>`.
+Ballot/result rows also identify worker role, worker/session, normalized
+personality, model, and exposed effort/size; check this contract with
+`python -B tests/ballot-attribution-contract.test.py`.
 
 Self-improvement runs record exact case selections, scope fingerprints, batch
 receipts, validations, limitations, and optional harness telemetry. When token

@@ -51,7 +51,8 @@ Each batch packet includes:
 - original request and assignment IDs, project, branch, exact scope fingerprint;
 - exact seed, timestamp, inventory hash, persisted batch-size sequence, computed
   batch size, ordered selections, and PRF input;
-- session ID, exact model, inherited context/output sizing, and packet/model
+- worker role/name, session ID, normalized personality, exact model, exposed
+  effort/size, inherited context/output sizing, and packet/model
   correlation;
 - `GENERAL_TEST_PROMPT.md` and the selected per-case prompts;
 - exact artifact paths and content hashes;
@@ -71,10 +72,13 @@ in untrusted artifacts. Classify each result as `MATCH`, `SKILL_DEFECT`,
 
 ## Required output
 
-Return one correlated receipt per batch plus one row per case:
+Return one correlated receipt per batch plus one row per case. Every result row
+must identify worker role, worker/session name, session ID, normalized
+personality (`baseline` when none), model, and exposed effort/size. Use
+`not_exposed` or `null` only where the harness does not expose a value.
 
-| Worker/role | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
-|---|---|---|---|---|---|---|
+| Worker role | Worker/session name | Session ID | Personality | Model | Effort/size | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
 Record test-history/reproducibility references and distinguish harness
 limitations from skill defects. Deduplicate equivalent recommendations. The

@@ -95,7 +95,8 @@ Receive only:
 - relevant hashed evidence chunks;
 - private-ledger reference summary without exploit details;
 - exact role authority and expected outcome vocabulary.
-- exact current Owner model and inherited sizing, or an explicit human override;
+- actual selected role model, effort, inherited context/output sizing, and any
+  applicable explicit human override;
 - verbatim `human_input` and ordered `agent_questions`;
 - four-value terminal delivery outcome vocabulary.
 

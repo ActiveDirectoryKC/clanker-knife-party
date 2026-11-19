@@ -4,7 +4,7 @@ Formal workflow alias: Adversarial review.
 
 ## Identity and scope
 
-- Skill version: 0.5.2
+- Skill version: 0.5.3
 - Review mode: light-commit / full-final / security-specialist / tie-breaker /
   self-improvement-test
 - Review request ID:
@@ -84,8 +84,12 @@ mode. Keep variable diff/evidence size separate from fixed references.
 
 ## Worker delivery candidates
 
-| Worker/receipt | Recommended terminal delivery outcome | Evidence | Not final Owner delivery |
-|---|---|---|---|
+Every ballot/result row must identify the worker and execution context. Normalize
+an unused personality to `baseline` (`fuck_off` to `fuckoff`); record the model
+when exposed, or `not_exposed`, and effort/size when exposed, or `null`.
+
+| Worker role | Worker/session name | Session ID | Personality | Model | Effort/size | Receipt/result | Recommended terminal delivery outcome | Evidence |
+|---|---|---|---|---|---|---|---|---|
 
 ## Self-improvement test results
 
@@ -100,8 +104,9 @@ mode. Keep variable diff/evidence size separate from fixed references.
 | Batch | Seed/PRF input | Persisted size sequence | Selected case IDs | Before/after no-write fingerprint | Optimization receipt | Telemetry |
 |---:|---|---|---|---|---|---|
 
-Also record worker session/model/context/output sizing and whether each batch is
-a normal 3-5 case batch or an explained remainder. The final semantic check
+Also record worker role/name, session ID, normalized personality, model,
+effort/size, context/output sizing, and whether each batch is a normal 3-5 case
+batch or an explained remainder. The final semantic check
 must compare before/after fingerprints exactly; differing values cannot have
 `noWriteComplete=true` or `noWriteTargetDelta=none`.
 
@@ -113,13 +118,13 @@ selected cases, and processed ledger must match the persisted cycle plan.
 
 Required for version/item comparisons and multi-result change recommendations.
 
-| Worker/role | Scope | Recommended change or conclusion | Severity/confidence | Evidence | Planned Owner response |
-|---|---|---|---|---|---|---|
+| Worker role | Worker/session name | Session ID | Personality | Model | Effort/size | Scope | Recommended change or conclusion | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
 For self-improvement tests, use:
 
-| Worker/role | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
-|---|---|---|---|---|---|
+| Worker role | Worker/session name | Session ID | Personality | Model | Effort/size | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
 Planned response: accept / fix / ask / adjudicate / defer. Defer only where
 existing policy permits it; never for unresolved Critical or High findings.
@@ -235,6 +240,35 @@ private ignored ledger entry instead.
 - Prioritized actionable suggestions, or narrow human question/options, or
   proposed patch scope and authorization request, or acquired-information
   confirmation:
+
+## Artifact handoff
+
+Every completed record identifies and verifies the exact completion artifact.
+Do not treat a worker receipt or a publish attempt as the artifact handoff.
+
+- Artifact kind (one exact kind):
+- Exact custom artifact kind when kind is `other`:
+- Artifact destination type:
+- Artifact destination reference:
+- Artifact path:
+- SHA-256 of artifact bytes:
+- Artifact revision (must equal `scope.finalRevision`):
+- Change before completion: created / updated
+- Path/hash/revision verification: verified / blocked
+- Owner or execution-thread recipient/reference:
+- Handoff status: delivered / blocked
+- Publish status: not_requested / published / failed
+- Capability-specific blocker (missing credential/path/verification/publish/handoff), if any:
+
+For a completed artifact, verify that the path exists, recompute its SHA-256,
+resolve relative paths from the record's directory, require a
+`workspace-path` destination to resolve to that exact path, and match the
+recorded revision to the final scope revision. A required
+credential, path, verification, handoff, or publish capability that is
+unavailable is a blocker. A failed requested publish cannot accompany a
+success-shaped terminal delivery or `finalGate.outcome=PASS`. Run
+`python -B reference/validate_artifact_handoff.py <record.json>` for
+deterministic path/hash/revision and failure-state validation.
 
 For `light-commit` PASS with no findings and no security trigger, the canonical
 record may stop after the compact receipt, immutable evidence hash, validation,

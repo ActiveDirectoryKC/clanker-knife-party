@@ -16,7 +16,8 @@ Configuration precedence is:
 
 ```yaml
 models:
-  owner: inherit-current-session
+  owner: mai-code-2-flash
+  owner_effort: low
   debater: same-as-owner
   tie_breaker: same-as-owner
   helper: same-as-owner
@@ -25,7 +26,7 @@ models:
 review:
   rebaseline_after: 10
   stall_minutes: 10
-  polling_seconds: [5, 15, 30, 50]
+  polling_seconds: [5, 15, 30, 50] # Non-Project default
   worker_lifecycle: ephemeral
   max_default_rounds: 1
   worker_personalities:
@@ -46,18 +47,26 @@ major_change_triggers:
 ## Rules for overrides
 
 - Resolve model identifiers against the active harness.
-- Every role defaults to the exact current Owner model. Never silently select a
-  smaller or fixed model by role.
+- Owner defaults to `mai-code-2-flash` at low effort. Baseline Debater and
+  neutral roles inherit the actual Owner model and effort. `fuckoff` and
+  `sycophant` Debaters default to `claude-haiku-5.5` at low effort.
+  `claude-sonnet-5.5` is a stronger creative option only by explicit human
+  selection. Context/output sizing remains inherited.
 - Only a current-session explicit human role-model override may choose a
   different supported model; record the approver, role, exact model, scope, and
   reason in one structured override decision receipt. Reference its decision ID
   from the packet and require the role, exact model, scope fingerprint,
   approving identity, approval event, and timestamp to match. If the selected
   model is unavailable, stop and ask—do not substitute.
-- Default model configuration values are limited to
-  `inherit-current-session` and `same-as-owner`. Any concrete role-model value
-  requires an explicit current-session human override receipt and must match the
-  active harness.
+- The default Owner model is `mai-code-2-flash`; `same-as-owner` selects
+  inheritance for the other roles, subject to the two personality defaults.
+  A concrete model that differs from the applicable default requires an
+  explicit current-session human override receipt and must match the active
+  harness. `inherit-current-session` for Owner is not proof the actual current
+  model is the default; if it differs, the matching human override is required.
+- Resolve and record actual model and effort, not just requested values. If the
+  harness cannot verify or apply either, fail closed instead of silently
+  substituting. Record overrides with exact role, model, scope and evidence.
 - `worker_lifecycle` must be `ephemeral` or `persistent`.
 - `max_default_rounds` must be the integer `1` unless a current-session human
   choice explicitly allows a bounded second round for this review.
@@ -73,24 +82,28 @@ major_change_triggers:
 - A `chaotic` Debater always requires an independent, baseline `light-commit`
   reviewer over the same immutable scope. Chaotic output cannot close a gate or
   authorize any action.
-- Personality selection affects tone and exploration only. It cannot change
-  role authority, evidence thresholds, outcome vocabulary, model/sizing
-  inheritance, read-only rules, or commit/push/human authorization.
+- Personality selection affects tone, exploration and the two stated creative
+  model defaults only. It cannot change role authority, evidence thresholds,
+  outcome vocabulary, context/output sizing inheritance, read-only rules, or
+  commit/push/human authorization.
 - `budgets.input` and `budgets.output` must be
   `inherit-current-session`. Fixed role caps and smaller role-specific sizes
   are invalid defaults. Resolve and record the current harness-supported sizing;
   if unavailable or ambiguous, fail closed.
 - `rebaseline_after` must be an integer from 1 through 100.
 - `stall_minutes` must be an integer from 1 through 60.
-- `polling_seconds` must contain 1 through 8 integers, be strictly
+- `polling_seconds` must contain 1 through 9 integers, be
   nondecreasing, begin at 5 or greater, and never contain a value above 50.
+- In a Project, absent an explicit polling override, use
+  `[5, 5, 10, 10, 10, 30, 30, 30, 50]`, then 50 seconds while required
+  work remains, with the stall deadline and bounded recovery still enforced.
 - `major_change_triggers` must be a list of one or more nonempty strings when
   present.
 - Project-specific major-change triggers can add risk coverage, not remove the
   mandatory security triggers.
 - Allowed top-level keys are exactly `models`, `review`, `budgets`,
   `authorities`, and `major_change_triggers`.
-- Allowed nested model keys are exactly `owner`, `debater`, `tie_breaker`, and
+- Allowed nested model keys are exactly `owner`, `owner_effort`, `debater`, `tie_breaker`, and
   `helper`, and `security_specialist`.
 - Allowed review keys are exactly `rebaseline_after`, `stall_minutes`, and
   `polling_seconds`, `worker_lifecycle`, `max_default_rounds`, and

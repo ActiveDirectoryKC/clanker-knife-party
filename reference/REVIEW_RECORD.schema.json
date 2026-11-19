@@ -16,7 +16,7 @@
     "finalGate"
   ],
   "properties": {
-    "skillVersion": { "const": "0.5.2" },
+    "skillVersion": { "const": "0.5.3" },
     "reviewMode": {
       "type": "string",
       "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker", "self-improvement-test"]
@@ -25,6 +25,8 @@
     "usageTelemetry": { "$ref": "#/$defs/usageTelemetry" },
     "contextOptimization": { "$ref": "#/$defs/contextOptimization" },
     "implementationAuthorization": { "$ref": "#/$defs/implementationAuthorization" },
+    "commitAuthorization": { "$ref": "#/$defs/operationAuthorization" },
+    "pushAuthorization": { "$ref": "#/$defs/operationAuthorization" },
     "chaoticDebaterReceipt": { "$ref": "#/$defs/chaoticDebaterReceipt" },
     "independentLightReview": { "$ref": "#/$defs/independentLightReview" },
     "selfImprovementBatches": {
@@ -776,6 +778,118 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "artifactHandoff": {
+                "properties": {
+                  "publish": {
+                    "properties": { "status": { "const": "failed" } },
+                    "required": ["status"]
+                  }
+                },
+                "required": ["publish"]
+              }
+            },
+            "required": ["artifactHandoff"]
+          }
+        },
+        "required": ["ownerDelivery"]
+      },
+      "then": {
+        "properties": {
+          "finalGate": { "properties": { "outcome": { "const": "BLOCK" } } },
+          "ownerDelivery": {
+            "properties": {
+              "classification": {
+                "enum": [
+                  "ACTIONABLE_SUGGESTIONS",
+                  "HUMAN_ADJUDICATION_REQUIRED",
+                  "AUTHORIZATION_TO_UPDATE_REQUESTED"
+                ]
+              },
+              "artifactHandoff": {
+                "properties": {
+                  "blocker": {
+                    "properties": {
+                      "type": { "const": "publish_failure" },
+                      "capability": { "const": "publish_artifact" }
+                    },
+                    "required": ["type", "capability"]
+                  }
+                },
+                "required": ["blocker"]
+              }
+            }
+          }
+        },
+        "required": ["finalGate"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "finalGate": {
+            "properties": { "outcome": { "const": "PASS" } },
+            "required": ["outcome"]
+          }
+        },
+        "required": ["finalGate"]
+      },
+      "then": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "artifactHandoff": {
+                "properties": {
+                  "artifactKind": { "type": "string" },
+                    "customArtifactKind": { "type": "string", "minLength": 1 },
+                  "artifactDestination": { "type": "object" },
+                  "path": { "type": "string" },
+                  "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+                  "revision": { "type": "string" },
+                  "changeStatus": { "enum": ["created", "updated"] },
+                  "createdBeforeCompletion": { "const": true },
+                  "verificationStatus": { "const": "verified" },
+                  "ownerHandoff": {
+                    "properties": {
+                      "status": { "const": "delivered" },
+                      "destination": {
+                        "enum": ["owner-session", "execution-thread"]
+                      },
+                      "reference": { "type": "string", "minLength": 1 }
+                    },
+                    "required": ["status", "destination", "reference"]
+                  },
+                  "publish": {
+                    "properties": {
+                      "status": { "enum": ["not_requested", "published"] }
+                    }
+                  },
+                  "blocker": { "type": "null" }
+                },
+                "required": [
+                  "artifactKind",
+                  "artifactDestination",
+                  "path",
+                  "sha256",
+                  "revision",
+                  "changeStatus",
+                  "createdBeforeCompletion",
+                  "verificationStatus",
+                  "ownerHandoff",
+                  "publish",
+                  "blocker"
+                ]
+              }
+            },
+            "required": ["artifactHandoff"]
+          }
+        }
+      }
     }
   ],
   "$defs": {
@@ -889,6 +1003,47 @@
       },
       "additionalProperties": false
     },
+    "operationAuthorization": {
+      "type": "object",
+      "required": [
+        "authorizationId",
+        "operation",
+        "identity",
+        "currentSessionId",
+        "userEventId",
+        "hostEventResolution",
+        "exactRevision",
+        "targetRef",
+        "scopeFingerprint",
+        "approvalTextHash",
+        "timestamp"
+      ],
+      "properties": {
+        "authorizationId": { "type": "string", "minLength": 1 },
+        "operation": { "enum": ["commit", "push"] },
+        "identity": { "type": "string", "minLength": 1 },
+        "currentSessionId": { "type": "string", "minLength": 1 },
+        "userEventId": { "type": "string", "minLength": 1 },
+        "hostEventResolution": {
+          "type": "object",
+          "required": ["source", "eventId", "authenticated", "scopeFingerprint", "revision"],
+          "properties": {
+            "source": { "type": "string", "enum": ["copilot-current-session"] },
+            "eventId": { "type": "string", "minLength": 1 },
+            "authenticated": { "const": true },
+            "scopeFingerprint": { "type": "string", "minLength": 1 },
+            "revision": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "exactRevision": { "type": "string", "minLength": 1 },
+        "targetRef": { "type": "string", "minLength": 1 },
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "approvalTextHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
     "usageTelemetry": {
       "type": "object",
       "required": ["availability", "limitations"],
@@ -943,6 +1098,9 @@
         "requestId",
         "assignmentId",
         "sessionId",
+        "workerRole",
+        "workerName",
+        "personality",
         "project",
         "branch",
         "cycleSeed",
@@ -958,11 +1116,16 @@
         "processedCaseIdsAfter",
         "scopeFingerprint",
         "model",
+        "effortSize",
         "modelSource",
         "contextSizing",
         "outputSizing",
         "noWriteBeforeFingerprint",
         "noWriteAfterFingerprint",
+        "noWriteTargetScope",
+        "noWriteSnapshotSource",
+        "noWriteSnapshotSourceEventId",
+        "noWriteSnapshotResolution",
         "noWriteTargetDelta",
         "noWriteComplete",
         "optimizationReceipt",
@@ -973,6 +1136,12 @@
         "requestId": { "type": "string", "minLength": 1 },
         "assignmentId": { "type": ["string", "null"] },
         "sessionId": { "type": "string", "minLength": 1 },
+        "workerRole": { "type": "string", "minLength": 1 },
+        "workerName": { "type": "string", "minLength": 1 },
+        "personality": {
+          "type": "string",
+          "enum": ["baseline", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+        },
         "project": { "type": "string", "minLength": 1 },
         "branch": { "type": ["string", "null"] },
         "cycleSeed": { "type": "string", "minLength": 1 },
@@ -1007,6 +1176,7 @@
         },
         "scopeFingerprint": { "type": "string", "minLength": 1 },
         "model": { "type": "string", "minLength": 1 },
+        "effortSize": { "type": ["string", "null"], "maxLength": 200 },
         "modelSource": {
           "type": "string",
           "enum": ["inherit-current-session", "explicit-human-override"]
@@ -1015,6 +1185,10 @@
         "outputSizing": { "const": "inherit-current-session" },
         "noWriteBeforeFingerprint": { "type": "string", "minLength": 1 },
         "noWriteAfterFingerprint": { "type": "string", "minLength": 1 },
+        "noWriteTargetScope": { "type": "string", "minLength": 1 },
+        "noWriteSnapshotSource": { "type": "string", "enum": ["host-filesystem-snapshot", "host-revision-snapshot"] },
+        "noWriteSnapshotSourceEventId": { "type": "string", "minLength": 1 },
+        "noWriteSnapshotResolution": { "type": "string", "enum": ["authenticated"] },
         "noWriteTargetDelta": { "const": "none" },
         "noWriteComplete": { "const": true },
         "optimizationReceipt": { "type": "string", "minLength": 1 },
@@ -1119,6 +1293,11 @@
       "type": "object",
       "required": [
         "workerRole",
+        "workerName",
+        "sessionId",
+        "personality",
+        "model",
+        "effortSize",
         "testCaseId",
         "scope",
         "observedConclusion",
@@ -1134,6 +1313,14 @@
       ],
       "properties": {
         "workerRole": { "type": "string", "minLength": 1 },
+        "workerName": { "type": "string", "minLength": 1 },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "personality": {
+          "type": "string",
+          "enum": ["baseline", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+        },
+        "model": { "type": "string", "minLength": 1 },
+        "effortSize": { "type": ["string", "null"], "maxLength": 200 },
         "testCaseId": { "type": "string", "minLength": 1 },
         "scope": { "type": "string", "minLength": 1 },
         "observedConclusion": { "type": "string", "minLength": 1, "maxLength": 1000 },
@@ -1207,19 +1394,39 @@
         "workerCandidates",
         "comparisonSynthesis",
         "evidence",
-        "limitations"
+        "limitations",
+        "artifactHandoff"
       ],
       "properties": {
         "classification": { "$ref": "#/$defs/terminalDeliveryOutcome" },
+        "artifactHandoff": { "$ref": "#/$defs/artifactHandoff" },
         "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
         "workerCandidates": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["workerRole", "receiptId", "recommendedClassification", "evidence"],
+            "required": [
+              "workerRole",
+              "workerName",
+              "sessionId",
+              "personality",
+              "model",
+              "effortSize",
+              "receiptId",
+              "recommendedClassification",
+              "evidence"
+            ],
             "properties": {
               "workerRole": { "type": "string", "minLength": 1 },
+              "workerName": { "type": "string", "minLength": 1 },
+              "sessionId": { "type": "string", "minLength": 1 },
+              "personality": {
+                "type": "string",
+                "enum": ["baseline", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+              },
+              "model": { "type": "string", "minLength": 1 },
+              "effortSize": { "type": ["string", "null"], "maxLength": 200 },
               "receiptId": { "type": "string", "minLength": 1 },
               "recommendedClassification": { "$ref": "#/$defs/terminalDeliveryOutcome" },
               "evidence": { "type": "string", "minLength": 1, "maxLength": 500 }
@@ -1243,6 +1450,11 @@
             "type": "object",
             "required": [
               "workerRole",
+              "workerName",
+              "sessionId",
+              "personality",
+              "model",
+              "effortSize",
               "scope",
               "recommendation",
               "severity",
@@ -1252,6 +1464,14 @@
             ],
             "properties": {
               "workerRole": { "type": "string", "minLength": 1 },
+              "workerName": { "type": "string", "minLength": 1 },
+              "sessionId": { "type": "string", "minLength": 1 },
+              "personality": {
+                "type": "string",
+                "enum": ["baseline", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+              },
+              "model": { "type": "string", "minLength": 1 },
+              "effortSize": { "type": ["string", "null"], "maxLength": 200 },
               "scope": { "type": "string", "minLength": 1, "maxLength": 300 },
               "recommendation": { "type": "string", "minLength": 1, "maxLength": 500 },
               "severity": {
@@ -1620,6 +1840,7 @@
         "authorityConfigSource",
         "authorityConfigRevisionHash",
         "authorityMappingApprovalEvent",
+        "hostEventResolution",
         "scopeFingerprint",
         "targetVersion",
         "decision",
@@ -1639,6 +1860,18 @@
         "authorityConfigSource": { "type": "string", "enum": ["trusted-user", "project-approved"] },
         "authorityConfigRevisionHash": { "type": "string", "minLength": 16 },
         "authorityMappingApprovalEvent": { "type": "string", "minLength": 1 },
+        "hostEventResolution": {
+          "type": "object",
+          "required": ["source", "eventId", "authenticated", "scopeFingerprint", "identity"],
+          "properties": {
+            "source": { "type": "string", "enum": ["copilot-current-session"] },
+            "eventId": { "type": "string", "minLength": 1 },
+            "authenticated": { "const": true },
+            "scopeFingerprint": { "type": "string", "minLength": 1 },
+            "identity": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
         "scopeFingerprint": { "type": "string", "minLength": 1 },
         "targetVersion": { "type": "string", "minLength": 1 },
         "decision": { "type": "string", "minLength": 1 },
@@ -1660,6 +1893,7 @@
         "exactModel",
         "scopeFingerprint",
         "approvalEvent",
+        "hostEventResolution",
         "timestamp",
         "reason"
       ],
@@ -1670,6 +1904,18 @@
         "exactModel": { "type": "string", "minLength": 1 },
         "scopeFingerprint": { "type": "string", "minLength": 1 },
         "approvalEvent": { "type": "string", "minLength": 1 },
+        "hostEventResolution": {
+          "type": "object",
+          "required": ["source", "eventId", "authenticated", "scopeFingerprint", "identity"],
+          "properties": {
+            "source": { "type": "string", "enum": ["copilot-current-session"] },
+            "eventId": { "type": "string", "minLength": 1 },
+            "authenticated": { "const": true },
+            "scopeFingerprint": { "type": "string", "minLength": 1 },
+            "identity": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
         "timestamp": { "type": "string", "format": "date-time" },
         "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
       },
@@ -1708,7 +1954,7 @@
         "transformations": { "type": "array", "items": { "type": "string" } },
         "exclusions": { "type": "array", "items": { "type": "string" } },
         "modelPolicyRevision": {
-          "const": "inherit-current-owner-model-and-sizing"
+          "enum": ["inherit-current-owner-model-and-sizing", "0.5.3-role-personality-defaults"]
         },
         "authorityConfigSource": { "type": ["string", "null"] },
         "authorityConfigRevisionHash": { "type": ["string", "null"] },
@@ -1732,6 +1978,158 @@
         "completed": { "const": true },
         "limitations": { "type": "array", "items": { "type": "string" } }
       },
+      "additionalProperties": false
+    },
+    "artifactHandoff": {
+      "type": "object",
+      "required": [
+        "artifactKind",
+        "artifactDestination",
+        "path",
+        "sha256",
+        "revision",
+        "changeStatus",
+        "createdBeforeCompletion",
+        "verificationStatus",
+        "ownerHandoff",
+        "publish",
+        "blocker"
+      ],
+      "properties": {
+        "artifactKind": {
+          "type": ["string", "null"],
+          "enum": [
+            "review-record",
+            "self-improvement-report",
+            "validation-record",
+            "owner-disposition",
+            "provenance",
+            "other",
+            null
+          ]
+        },
+        "customArtifactKind": { "type": "string", "minLength": 1 },
+        "artifactDestination": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": ["type", "reference"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "workspace-path",
+                    "owner-session",
+                    "execution-thread",
+                    "github-issue-artifact",
+                    "pull-request",
+                    "other"
+                  ]
+                },
+                "reference": { "type": "string", "minLength": 1 }
+              },
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        },
+        "path": { "type": ["string", "null"], "minLength": 1 },
+        "sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "revision": { "type": ["string", "null"], "minLength": 1 },
+        "changeStatus": {
+          "type": "string",
+          "enum": ["created", "updated", "not_created"]
+        },
+        "createdBeforeCompletion": { "type": "boolean" },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified", "blocked", "not_attempted"]
+        },
+        "ownerHandoff": {
+          "type": "object",
+          "required": ["status", "destination", "reference"],
+          "properties": {
+            "status": { "type": "string", "enum": ["delivered", "blocked", "not_attempted"] },
+            "destination": {
+              "type": "string",
+              "enum": ["owner-session", "execution-thread"]
+            },
+            "reference": { "type": ["string", "null"], "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "publish": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["not_requested", "published", "failed", "not_attempted"]
+            },
+            "reference": { "type": ["string", "null"], "minLength": 1 }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": { "status": { "const": "published" } },
+                "required": ["status"]
+              },
+              "then": {
+                "required": ["reference"],
+                "properties": { "reference": { "type": "string", "minLength": 1 } }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "blocker": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": ["type", "capability", "detail"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "missing_credential",
+                    "missing_path",
+                    "verification_failure",
+                    "handoff_failure",
+                    "publish_failure"
+                  ]
+                },
+                "capability": {
+                  "type": "string",
+                  "enum": [
+                    "resolve_artifact_path",
+                    "verify_artifact",
+                    "owner_handoff",
+                    "execution_thread_handoff",
+                    "publish_artifact"
+                  ]
+                },
+                "detail": { "type": "string", "minLength": 1, "maxLength": 300 }
+              },
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "artifactKind": { "const": "other" } },
+            "required": ["artifactKind"]
+          },
+          "then": {
+            "required": ["customArtifactKind"]
+          }
+        }
+      ],
       "additionalProperties": false
     }
   }

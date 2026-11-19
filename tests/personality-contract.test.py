@@ -10,6 +10,8 @@ prompt_doc = (root / "reference" / "ROLE_PROMPTS.md").read_text(encoding="utf-8"
 skill_doc = (root / "SKILL.md").read_text(encoding="utf-8")
 personality_doc = (root / "reference" / "PERSONALITIES.md").read_text(encoding="utf-8")
 readme = (root / "README.md").read_text(encoding="utf-8")
+lifecycle_doc = (root / "reference" / "WORKER_LIFECYCLE.md").read_text(encoding="utf-8")
+continuation_doc = (root / "reference" / "DEBATE_CONTINUATION.md").read_text(encoding="utf-8")
 
 personality_schema = (
     config_schema["properties"]["review"]["properties"]["worker_personalities"]
@@ -30,7 +32,7 @@ assert record_personality["properties"]["tieBreaker"] == {"const": "none"}
 assert record_personality["properties"]["debater"]["enum"] == [
     "none", "fuckoff", "sycophant", "chaotic", "gatekeeper"
 ]
-assert record_schema["properties"]["skillVersion"] == {"const": "0.5.2"}
+assert record_schema["properties"]["skillVersion"] == {"const": "0.5.3"}
 
 receipt_definition = record_schema["$defs"]["reviewReceipt"]
 assert "personality" in receipt_definition["required"]
@@ -73,10 +75,25 @@ for required_link in (
 example_text = (root / "examples" / "light-commit-pass.md").read_text(encoding="utf-8")
 example_json = example_text.split("```json\n", 1)[1].split("\n```", 1)[0]
 example = json.loads(example_json)
-assert example["skillVersion"] == "0.5.2"
+assert example["skillVersion"] == "0.5.3"
 assert example["packet"]["workerPersonalities"]["debater"] == "none"
 assert example["receipt"]["personality"] == "none"
 assert example["receipt"]["independentLightReviewRequired"] is False
+assert example["participants"]["owner"]["model"] == "mai-code-2-flash"
+assert example["receipt"]["model"] == example["participants"]["owner"]["model"]
+assert example["ownerDelivery"]["workerCandidates"][0]["effortSize"] == "low"
+
+assert "owner: mai-code-2-flash" in config_doc and "owner_effort: low" in config_doc
+assert "`fuckoff` and `sycophant`" in personality_doc
+assert "`claude-haiku-5.5` at low effort" in personality_doc
+assert "`claude-sonnet-5.5`" in personality_doc and "explicit human selection" in personality_doc
+assert "Baseline, `chaotic`, and `gatekeeper` inherit the actual Owner model and effort" in personality_doc
+assert config_schema["properties"]["review"]["properties"]["polling_seconds"]["maxItems"] >= 9
+assert "[5, 5, 10, 10, 10, 30, 30, 30, 50]" in config_doc
+assert "5, 5, 10,\n10, 10, 30, 30, 30, and 50 seconds" in lifecycle_doc
+assert "`Status [worker] [wait period]`" in lifecycle_doc
+assert "host-supported timed pause/wakeup" in lifecycle_doc
+assert "5, 5, 10, 10, 10, 30,\n30, 30, and 50 seconds" in continuation_doc
 
 for required_prompt_text in (
     "normalized to `fuckoff`",

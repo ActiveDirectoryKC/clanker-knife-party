@@ -24,9 +24,9 @@ so it must be justified rather than assumed.
      the compact ledger.
 - If archival cannot be completed safely, stop and ask the human rather than
   creating a duplicate role or silently abandoning re-baselining.
-- Confirm that the Owner model still matches the Debater model during every
-  re-baseline, or verify an explicit current-session human override for each
-  affected role. Re-baselining must not introduce a silent model downgrade.
+- Confirm each worker still matches its selected role/personality model and
+  effort, or verify its explicit current-session human override. Re-baselining
+  must not introduce a silent model substitution.
 ## Waiting and polling
 
 For iterative debates, also load `reference/DEBATE_CONTINUATION.md`; its
@@ -46,8 +46,8 @@ finding.
 If the harness requires polling and a response is currently needed:
 
 1. Use status-only checks where available.
-2. Poll once on the configured schedule, defaulting to delays of 5, 15, 30,
-   and 50 seconds.
+2. Poll once on the configured schedule, defaulting outside Projects to delays
+   of 5, 15, 30, and 50 seconds; Project defaults are specified below.
 3. Never exceed a 50-second polling interval.
 4. Do not retrieve full worker history repeatedly.
 5. Treat a worker with no new status, output, or artifact activity for the
@@ -57,11 +57,17 @@ If the harness requires polling and a response is currently needed:
    `completed` states. A reviewer that stops for plan approval did not complete
    the review; redirect it to `interactive` or correct the kickoff mode.
 
+For a Project, absent an explicit polling override, use delays of 5, 5, 10,
+10, 10, 30, 30, 30, and 50 seconds, then 50 seconds while required work remains.
+Use a host-supported timed pause/wakeup between checks, not a busy loop; bound
+it by the stall deadline and preserve checkpoints. If unavailable, report the
+missing wakeup capability. When a waiting status is appropriate, output only
+`Status [worker] [wait period]`; blockers and final outcomes remain explicit.
+
 When an actively needed correlated receipt is absent, use one bounded delivery
 recovery sequence per assignment, persisting its progress across yields:
 
-1. If polling is needed, run the configured sequence once (default
-   5/15/30/50 seconds).
+1. If polling is needed, run the applicable configured sequence once.
 2. If the worker is idle or finished and no matching receipt has arrived, send
    at most one compact retransmit request with the original `request_id`,
    assignment/session IDs, project, branch, round, role/model, scope

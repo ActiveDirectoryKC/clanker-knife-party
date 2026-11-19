@@ -19,6 +19,7 @@ Do not apply a personality overlay to Tie-Breaker, Helper, Security Specialist, 
 
 An optional personality is a Debater-only tone/exploration overlay. It must
 state that it cannot alter role authority, evidence thresholds, correlation,
-severity policy, read-only rules, model/sizing inheritance, terminal
+severity policy, read-only rules, the selected model policy, context/output
+sizing inheritance, terminal
 vocabulary, human gates, or commit/push authorization. Record the normalized
 personality and source in the receipt.

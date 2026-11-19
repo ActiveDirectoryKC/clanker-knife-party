@@ -128,11 +128,13 @@ record can be complete:
 13. When `comparisonRequired=true`, require at least one comparison row per
     participating worker/role with scope, conclusion, severity/confidence,
     evidence, and a planned Owner response.
-14. Require every worker receipt and participant model to equal
-    `packet.modelConfiguration.exactModel` when
-    `modelSource=inherit-current-session`. A different model is valid only with
-    one current-session, structured human override decision matching role,
-    exact approved model, scope fingerprint, approver, event, and reason.
+14. Require each worker receipt and participant to match the actual selected
+    role/personality model and effort. Baseline and neutral roles inherit the
+    actual Owner; `fuckoff` and `sycophant` default to
+    `claude-haiku-5.5` at low effort. Any other non-default model requires one
+    current-session structured human override decision matching role, exact
+    approved model, scope fingerprint, approver, event, and reason. Requested
+    defaults alone are not proof of actual model or effort.
 15. Set `recordComplete=true` only after these checks pass. Otherwise the record
     is incomplete and the gate remains `BLOCK`.
 16. For any record of an implemented self-improvement recommendation or
@@ -151,6 +153,30 @@ record can be complete:
     bytes. Do not equate packet bytes or bytes/4 estimates with token telemetry.
     Require one unique mode row for each of the three modes and disclose
     unavailable telemetry.
+18. Require `ownerDelivery.artifactHandoff` to identify one exact artifact
+    kind and destination, its create/update state, path, SHA-256, final
+    revision, Owner/execution-thread recipient, and publish status. For a
+    passing record, verify the artifact was created or updated before
+    completion, the path exists, its bytes hash to the recorded SHA-256, and
+    its revision equals `scope.finalRevision`; a relative path is resolved from
+    the record's directory, and a `workspace-path` destination must resolve to
+    the same path. Run
+    `python -B reference/validate_artifact_handoff.py <record.json>`; do not
+    accept a claim of verification as proof. Missing credentials, path access,
+    verification, handoff, or publish capability must name the exact blocker
+    and capability. A requested publish failure requires a blocked final gate
+    and cannot use `DESIRED_INFORMATION_ACQUIRED`; never report it as success.
+    Record an unrequested publish as `not_requested`.
+19. Require every worker ballot/result row (`workerCandidates`,
+    `comparisonRows`, `selfImprovementRows`, and self-improvement batch
+    receipts) to identify `workerRole`, `workerName`, `sessionId`, normalized
+    `personality` (`baseline` when no overlay is active), `model`, and
+    `effortSize`. Record `not_exposed` for unavailable model information and
+    `null` for unavailable effort/size; never infer or omit those fields.
+20. Require host-authenticated event resolution for every human decision,
+    model override, commit authorization, and push authorization. Cross-check
+    event ID, authenticated status, identity, scope fingerprint, and exact
+    revision/ref. A worker-supplied or copied event string is not resolution.
 ## Record tiers and canonical form
 
 Canonical JSON is the authoritative record. Generate Markdown from JSON only for
@@ -171,6 +197,23 @@ independent hand-authored records.
 
 Never omit the evidence needed to reconstruct the exact reviewed input or prove a
 Critical/High outcome.
+
+## Completion artifact and result handoff
+
+The Owner owns completion even when a worker produced the content. Select the
+exact artifact kind and destination; create or update it before completion;
+verify its exact path, SHA-256, and revision against the final scope; then
+deliver it to the Owner session or execution thread and record the precise
+recipient/reference. A worker's result, a message admission, a successful
+local write, and a publish attempt are distinct events and none implies the
+others.
+
+Report missing credentials, paths, verification support, recipient/handoff
+support, and publish capability as separate blockers. If a requested publish
+fails, preserve that failure in the artifact handoff, keep `finalGate.outcome`
+at `BLOCK`, and select a non-success terminal delivery outcome. Do not mask a
+publish failure by describing local file creation or Owner handoff as publish
+success.
 
 Templates: `reference/REVIEW_RECORD.md`, `reference/OWNER_DISPOSITION.md`, and `reference/PROVENANCE.md`.
 Use `reference/REVIEW_RECORD.schema.json` only during structural record validation. JSON Schema validates shape; run the explicit semantic checks above as a separate deterministic step.

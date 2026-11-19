@@ -27,7 +27,7 @@ The chaotic Debater may explore alternative hypotheses and challenge ordering,
 but its receipt sets `independentLightReviewRequired: true`. A separate baseline
 Debater session must then review the same immutable scope and return its own
 correlated outcome. Neither session may weaken the ordinary evidence, severity,
-read-only, model inheritance, or human authorization requirements.
+read-only, context/output sizing inheritance, or human authorization requirements.
 
 For the alias form, configuration `debater: fuck_off` becomes canonical
 `"debater": "fuckoff"` in the packet and receipt. No configured value means

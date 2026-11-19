@@ -7,11 +7,12 @@
     "models": {
       "type": "object",
       "properties": {
-        "owner": { "type": "string", "enum": ["inherit-current-session"] },
-        "debater": { "type": "string", "enum": ["same-as-owner"] },
-        "tie_breaker": { "type": "string", "enum": ["same-as-owner"] },
-        "helper": { "type": "string", "enum": ["same-as-owner"] },
-        "security_specialist": { "type": "string", "enum": ["same-as-owner"] }
+        "owner": { "type": "string", "minLength": 1 },
+        "owner_effort": { "type": "string", "minLength": 1 },
+        "debater": { "type": "string", "minLength": 1 },
+        "tie_breaker": { "type": "string", "minLength": 1 },
+        "helper": { "type": "string", "minLength": 1 },
+        "security_specialist": { "type": "string", "minLength": 1 }
       },
       "additionalProperties": false
     },
@@ -23,7 +24,7 @@
         "polling_seconds": {
           "type": "array",
           "minItems": 1,
-          "maxItems": 8,
+          "maxItems": 9,
           "items": { "type": "integer", "minimum": 5, "maximum": 50 }
         },
         "worker_lifecycle": { "type": "string", "enum": ["ephemeral", "persistent"] },
