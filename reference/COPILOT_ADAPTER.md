@@ -119,7 +119,10 @@ For the current Copilot desktop harness:
 - Pass the selected model through the supported child-session model field.
 - Use `send_session_message` only with new information that changes the worker's
   task.
-- Use `notify_on_idle` and end the turn when waiting.
+- Use a supported completion notification and yield only after persisting the
+  next action and verifying a mechanism that wakes the coordinator. If the
+  harness cannot do so, report a resumable blocker rather than promising
+  autonomous continuation.
 - Use `get_session` for a compact authoritative status before repolling.
 - Do not spawn a worker if a review can be completed with existing evidence in
   the Owner session.

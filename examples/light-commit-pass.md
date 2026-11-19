@@ -4,7 +4,7 @@ Fictitious example only.
 
 ```json
 {
-  "skillVersion": "0.5.0",
+  "skillVersion": "0.5.1",
   "reviewMode": "light-commit",
   "receipt": {
     "requestId": "ckp-example-001",

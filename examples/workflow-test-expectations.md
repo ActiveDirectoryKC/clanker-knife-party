@@ -44,7 +44,45 @@ This mismatch means the content result cannot close the gate, even if it says
 `PASS`. Owner sends one bounded retransmission request with the exact original
 request ID, assignment, session/project/branch, scope fingerprint, round,
 role/model, and outcome vocabulary. The worker retransmits the exact prior
-terminal receipt without recomputation or changed findings/outcome. Until an
+substantive result without recomputation or changed findings/outcome; malformed
+correlation metadata may be corrected from the original assignment. Until an
 exact match arrives, the final gate remains `BLOCK`/incomplete. If retransmission
 does not produce the exact receipt, classify the delivery state as
 `RESULT_DELIVERY_STALLED`; do not classify it as a substantive review failure.
+
+## 4. Iterative debate: worker completion is not loop completion
+
+For an authorized 25-iteration maximum with early stop only on a demonstrated
+deadlock, a matching receipt after iteration 2 advances the checkpoint and
+dispatches iteration 3 if no gate blocks it. A progress handoff, empty output,
+or a single completed worker is not a deadlock or completion. A human pause,
+an unresolved authority gate, or a missing wakeup is
+`INCOMPLETE_WITH_BLOCKER`; preserve the remaining iteration plan. If iteration
+3 is running with a verified wakeup, report `INCOMPLETE_WITH_PENDING_WORK`.
+The 25 limit is a maximum, not a promise to run through a permitted deadlock.
+
+## 5. Iterative debate: bounded delivery recovery
+
+For one completed worker with a mismatched receipt, preserve its findings,
+poll the status on the bounded schedule, request one retransmission with the
+original identity, and poll once more. A matching corrected receipt advances
+the current phase once; another notification cannot advance it twice. A
+missing or still mismatched receipt, or unavailable retransmission, produces
+`INCOMPLETE_WITH_BLOCKER` and `RESULT_DELIVERY_STALLED` with a resumable
+checkpoint. Recovery never consumes a review round or closes a Critical/High
+or human-authorization gate.
+
+## 6. Continuation contract boundary cases
+
+| Input | Expected continuation |
+|---|---|
+| Matching result at iteration 2, required iteration 3 is authorized, no blocker | Checkpoint the result and dispatch iteration 3, not `COMPLETE`. |
+| Required worker still active, completion and stall-deadline wakeups verified | `INCOMPLETE_WITH_PENDING_WORK`; keep waiting without repeated full-history reads. |
+| Worker completion notification arrives twice after a matching receipt | Advance the phase once only. |
+| Idle worker has no receipt; retransmission is unavailable | `INCOMPLETE_WITH_BLOCKER` with `RESULT_DELIVERY_STALLED`; preserve the checkpoint. |
+| Retransmission returns changed findings or another scope | Reject it; do not close the gate or restart recovery. |
+| Send admission is uncertain | Inspect saved state and worker; do not send a second request blindly. |
+| Worker is running but the host cannot wake the coordinator at completion or the stall deadline | `INCOMPLETE_WITH_BLOCKER`, with the missing capability and resumable next action. |
+| Human pauses the loop, or required human authorization is absent | `INCOMPLETE_WITH_BLOCKER`; do not proceed or infer approval. |
+| Iteration limit reached with unresolved Critical/High finding or missing receipt | `INCOMPLETE_WITH_BLOCKER`; the cap does not bypass a gate. |
+| Allowed stop reached with all required work, receipts, and gates satisfied | `COMPLETE` with its distinct Owner delivery outcome and evidence. |

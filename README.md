@@ -6,7 +6,7 @@ Tie-Breaker, Helper, and optional security roles challenge, collect evidence,
 and gate decisions without silently taking implementation or publication
 authority.
 
-Version: **0.5.0**
+Version: **0.5.1**
 
 ## How it works
 
@@ -22,6 +22,11 @@ Owner then selects exactly one delivery outcome:
 
 Critical/High security findings, receipt correlation, read-only behavior,
 commit/push authority, and human decisions remain separate gates.
+
+For iterative work, [`reference/DEBATE_CONTINUATION.md`](reference/DEBATE_CONTINUATION.md)
+defines checkpointing, bounded receipt recovery, and explicit pending or
+blocked states. Autonomous continuation depends on the host providing a
+durable checkpoint and a supported coordinator wakeup.
 
 ## Quick start
 

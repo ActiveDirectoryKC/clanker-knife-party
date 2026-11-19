@@ -16,7 +16,7 @@
     "finalGate"
   ],
   "properties": {
-    "skillVersion": { "const": "0.5.0" },
+    "skillVersion": { "const": "0.5.1" },
     "reviewMode": {
       "type": "string",
       "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker", "self-improvement-test"]

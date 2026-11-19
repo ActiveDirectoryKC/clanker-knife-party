@@ -29,8 +29,10 @@ so it must be justified rather than assumed.
   affected role. Re-baselining must not introduce a silent model downgrade.
 ## Waiting and polling
 
-Prefer completion notifications and end the turn while waiting for a worker
-when possible. Never idle-loop or use arbitrary sleep commands.
+For iterative debates, also load `reference/DEBATE_CONTINUATION.md`; its
+checkpoint and continuation state apply independently of review outcomes.
+Prefer completion notifications and yield only after preserving the next action
+and verifying a supported wakeup. Never idle-loop or use arbitrary sleep commands.
 
 Worker idleness, message acceptance, and notification delivery are transport
 state only. They never establish review completion and cannot close a gate.
@@ -44,8 +46,9 @@ finding.
 If the harness requires polling and a response is currently needed:
 
 1. Use status-only checks where available.
-2. Poll at 5, 15, 30, and then 50 seconds.
-3. Stay at 50 seconds; never exceed it.
+2. Poll once on the configured schedule, defaulting to delays of 5, 15, 30,
+   and 50 seconds.
+3. Never exceed a 50-second polling interval.
 4. Do not retrieve full worker history repeatedly.
 5. Treat a worker with no new status, output, or artifact activity for the
    configured stall period as blocked. Default: ten minutes.
@@ -55,16 +58,20 @@ If the harness requires polling and a response is currently needed:
    the review; redirect it to `interactive` or correct the kickoff mode.
 
 When an actively needed correlated receipt is absent, use one bounded delivery
-recovery sequence:
+recovery sequence per assignment, persisting its progress across yields:
 
-1. Run the 5/15/30/50 polling sequence once.
-2. If the worker is idle and no matching receipt has arrived, send one compact
-   retransmit request containing the same `request_id`, assignment/session IDs,
-   role, and scope fingerprint. Require retransmission of the exact prior
-   terminal receipt and forbid recomputation or new review work.
-3. Run the bounded polling sequence once more.
-4. If no matching receipt arrives, report `RESULT_DELIVERY_STALLED` and preserve
-   the manifest, request, assignment, status, and retry evidence.
+1. If polling is needed, run the configured sequence once (default
+   5/15/30/50 seconds).
+2. If the worker is idle or finished and no matching receipt has arrived, send
+   at most one compact retransmit request with the original `request_id`,
+   assignment/session IDs, project, branch, round, role/model, scope
+   fingerprint, and expected outcome vocabulary. Require the original
+   substantive result without recomputation or new review work.
+3. Run the bounded polling sequence once more if needed.
+4. If no matching receipt arrives or retransmission is unavailable, report
+   `RESULT_DELIVERY_STALLED` and preserve the manifest, request, assignment,
+   status, and retry evidence. Never repeat the sequence for the same assignment
+   merely because another notification or resume occurs.
 
 The recovery path must not create or switch workers, consume a debate round,
 change a finding, alter a severity, or authorize a commit or push. If the
@@ -78,7 +85,9 @@ substantive worker result but do not accept it as gate evidence. Send exactly
 one bounded retransmission request containing the original request ID,
 assignment ID, session/project/branch, scope fingerprint, round, role/model,
 and expected outcome vocabulary. Demand retransmission of the exact prior
-terminal receipt—never recomputation, new findings, or an outcome change. A
+substantive result—never recomputation, new findings, or an outcome change.
+The worker may correct malformed correlation metadata from the original
+assignment; preserve both receipts and do not invent missing fields. A
 matching retransmission can then close only that delivery defect; it does not
 alter severity or gate policy. A missing or still mismatched retransmission is
 `RESULT_DELIVERY_STALLED`, not a substantive review failure, and the final gate

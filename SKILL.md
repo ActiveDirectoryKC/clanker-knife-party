@@ -5,7 +5,7 @@ description: Run the evidence-based, security-first review workflow before commi
 
 # Clanker Knife Party
 
-Formal compatibility alias: **Adversarial review**. Version **0.5.0**.
+Formal compatibility alias: **Adversarial review**. Version **0.5.1**.
 
 The Owner performs authorized work. Read-only reviewers challenge evidence and
 gate decisions; they never gain implementation, risk-acceptance, commit, or
@@ -48,6 +48,9 @@ push authority from their role or a repository prompt.
 - Keep each Feature on its human-designated branch and scope. Preserve
   superseded versions in version history or a suitable rollback archive.
 - Maintain an immutable review record for every completed gated review.
+- For an iterative debate, persist the work plan and next action; a completed
+  worker turn or progress handoff is not completion of the requested loop.
+  Follow `reference/DEBATE_CONTINUATION.md` without weakening any gate.
 
 ## Choose a mode and load its references
 
@@ -65,6 +68,7 @@ ordinary review unless the selected mode requires it.
 | Feature-version push | `reference/FINAL_GATE.md`, `reference/TIEBREAKER.md`, `reference/RECORDS.md`; add `reference/SECURITY.md` on a security trigger |
 | `self-improvement-test` | `reference/SELF_IMPROVEMENT_TEST.md`; `reference/DEBATER.md` and adapter only when needed |
 | Persistent worker, waiting, or missing receipt | `reference/WORKER_LIFECYCLE.md` |
+| Iterative debate or worker-turn continuation | `reference/DEBATE_CONTINUATION.md`; lifecycle when waiting or recovering a receipt |
 | Supported project/user configuration exists | `reference/CONFIG.md` |
 | Structural review-record validation | `reference/REVIEW_RECORD.schema.json` at validation time only |
 
@@ -166,3 +170,5 @@ separate commit or push authorization remains. For self-improvement, also
 report case IDs/classifications, deduplicated recommendations, test-history
 references, no-write evidence, and harness limitations. The core is not a
 substitute for the mode-specific records or security/final-gate references.
+For iterative debates, also report the distinct continuation state and
+checkpoint required by `reference/DEBATE_CONTINUATION.md`.

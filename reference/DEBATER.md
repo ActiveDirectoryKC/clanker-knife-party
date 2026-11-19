@@ -16,8 +16,9 @@ request_id; assignment_id; session_id; worker_role=Debater; model; project;
 branch; review_scope_fingerprint; round; outcome.
 Preserve the exact request, assignment, session/project/branch, scope
 fingerprint, round, role/model, and outcome vocabulary. If Owner requests
-delivery retransmission, return the exact prior terminal receipt; do not
-recompute, alter findings, or consume another debate round.
+delivery retransmission, return the original substantive result without
+recomputing or altering findings. Correct malformed correlation metadata only
+from the original assignment; do not invent missing fields or consume a round.
 
 The packet will state review_mode. For `light-commit`, return:
 1. Correlated receipt and outcome

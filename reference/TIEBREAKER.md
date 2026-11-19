@@ -24,13 +24,14 @@ schema fields and outcome PASS or BLOCK.
 If any supplied correlation field or the expected outcome vocabulary does not
 match the active request, do not return a terminal disposition; report an
 evidence/correlation mismatch.
-Preserve exact correlation fields byte-for-byte. A retransmission request must
-repeat the prior terminal receipt using the original request_id, assignment,
+Preserve exact correlation fields byte-for-byte. A retransmission must preserve
+the prior substantive result and use the original request_id, assignment,
 session/project/branch, scope fingerprint, round, role/model, and expected
-outcome vocabulary. Do not recompute, change findings, change severity, or
-change the outcome. If no exact matching receipt can be delivered, return or
-preserve `RESULT_DELIVERY_STALLED`; that is a delivery state, not a new
-substantive review result.
+outcome vocabulary. Correct malformed metadata only from the original
+assignment. Do not recompute, change findings, severity, or outcome, or invent
+missing fields. If no matching receipt can be delivered, return or preserve
+`RESULT_DELIVERY_STALLED`; that is a delivery state, not a new substantive
+review result.
 
 `BLOCK_PENDING_EVIDENCE` must name the exact evidence required and remains a
 terminal blocked result until that evidence exists. Owner may request one
@@ -64,8 +65,9 @@ and current session.
 Before returning a final gate result, repeat the supplied `request_id`,
 `assignment_id`, session/project/branch, review-scope fingerprint, and round.
 Do not return a terminal result for a different scope. If the Owner requests a
-receipt retransmission, repeat the exact prior correlated receipt without
-recomputing, modifying findings, or consuming another debate round.
+receipt retransmission, preserve the prior substantive result and correct
+metadata only from the original assignment without recomputing, modifying
+findings, or consuming another debate round.
 
 Open item and debate summary:
 {debate}
