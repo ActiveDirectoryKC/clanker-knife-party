@@ -1,0 +1,38 @@
+{
+  "catalogRevision": "portable-tier-catalog-1",
+  "tiers": {
+    "baseline-efficient": {
+      "description": "Neutral efficient review and implementation baseline."
+    },
+    "creative": {
+      "description": "Creative personality tier for fuckoff and sycophant."
+    },
+    "creative-strong": {
+      "description": "Stronger creative tier requiring explicit human override."
+    }
+  },
+  "providers": [
+    {
+      "provider": "github-copilot",
+      "configured": true,
+      "priority": 10,
+      "models": [
+        {
+          "tier": "baseline-efficient",
+          "model": "mai-code-2-flash",
+          "effort": "low"
+        },
+        {
+          "tier": "creative",
+          "model": "claude-haiku-5.5",
+          "effort": "low"
+        },
+        {
+          "tier": "creative-strong",
+          "model": "claude-sonnet-5.5",
+          "effort": "low"
+        }
+      ]
+    }
+  ]
+}

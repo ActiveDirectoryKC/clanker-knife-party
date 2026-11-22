@@ -67,3 +67,33 @@ These are reproducible filesystem packet proxies, not token/cost measurements.
 No token counter, tokenizer, or model usage telemetry was available. The
 `tests/TestCases/` fixture inventory is absent, so the six passing documented
 examples do not establish a runnable fixture-suite pass.
+
+## 0.5.4 low-context follow-up measurement
+
+This section records the measured 0.5.4 implementation and release
+optimization evidence.
+
+| Fixed packet | Previous `0.5.3` B/lines | Corrected current B/lines |
+|---|---:|---:|
+| `light-commit` (`SKILL.md`, `DEBATER.md`) | 24,176 / 457 | 20,801 / 393 |
+| `full-final` (`SKILL.md`, `DEBATER.md`, `RECORDS.md`) | 37,670 / 676 | 36,698 / 646 |
+| `self-improvement` core (`SKILL.md`, `SELF_IMPROVEMENT_TEST.md`) | 29,964 / 540 | 19,861 / 353 |
+| `final-gate` (`SKILL.md`, `FINAL_GATE.md`, `TIEBREAKER.md`, `RECORDS.md`) | 40,453 / 707 | 45,803 / 792 |
+
+`SKILL.md` is 15,865 bytes / 267 lines, below the 500-line limit. The current
+light-commit bytes/4 estimate is **5,201**, explicitly an estimate rather than
+token telemetry. The schema and validators are validation-only; self-improvement
+leaves load only for their named trigger and are excluded from the ordinary
+packet totals. Final-gate grew because the canonical records/validator-manifest
+contract grew; that schema/validator cost is not counted as model context.
+
+The adapter remains conditional, variable diff/evidence is excluded from fixed
+packet totals, unavailable telemetry is null with a limitation, and aggregate
+evidence hashes are checked independently from byte-count estimates.
+
+The cross-LLM extension keeps exact provider/model IDs in
+`reference/MODEL_CATALOG.json` and resolved records, while the default-loaded
+portable core configures only capability tiers. This adds runtime-catalog and
+exact-resolution wording to fixed light/full packets but avoids provider
+proliferation in the public primary contract. No fixed cap, unattended
+behavior, broad parallel dispatch, or provider substitution was added.

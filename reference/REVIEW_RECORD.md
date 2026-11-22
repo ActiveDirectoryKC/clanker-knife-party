@@ -4,7 +4,7 @@ Formal workflow alias: Adversarial review.
 
 ## Identity and scope
 
-- Skill version: 0.5.3
+- Skill version: 0.5.4
 - Review mode: light-commit / full-final / security-specialist / tie-breaker /
   self-improvement-test
 - Review request ID:
@@ -19,12 +19,24 @@ Formal workflow alias: Adversarial review.
 - Final immutable revision/tree:
 - Review-scope fingerprint:
 - Packet ID/evidence hash:
-- Input/output budget and override reason:
+- Packet tier:
+- Security classification/base and reviewed revision:
+- Validation state and limitation:
+- Scope fingerprint:
+- Canonical evidence manifest/aggregate hash:
+- Explicit self-improvement triggers (batching/no-write/telemetry/optimization):
+- Reused evidence references/hashes (or `none`):
+- Resume state (or `not_applicable`):
+- Loaded/excluded context files and exact byte/line totals:
+- Phase timing availability/source; unavailable phases `null`:
 - Persistence mode/reason:
 - Review depth: light / full / final gate
 - Round:
 - Comparison required: yes / no
 - Exact worker model/model source:
+- Requested model tier and exact resolved provider/model/effort:
+- Catalog path/revision and resolution source:
+- Owner-baseline inheritance proof:
 - Context/output sizing source:
 - Human input/agent-question correlation result:
 - Terminal delivery outcome vocabulary:
@@ -46,7 +58,16 @@ JSON record and report one row for each mode:
 | `final-gate` |  |  |  |  |  |
 
 List exact files and count schema/record templates only when loaded for that
-mode. Keep variable diff/evidence size separate from fixed references.
+mode. Keep variable diff/evidence size separate from fixed references. Label
+bytes/4 as an estimate; it is not token telemetry.
+
+Ordinary packet `contextManifest` records a reviewed revision, tracked loaded
+paths, exact content hashes and byte/line totals, plus every excluded
+validation/template path and reason. Absolute, traversing, symlink-escaping,
+untracked, or stale paths are invalid. `evidenceManifest` is separate: it owns
+reference availability, exact content hashes, aggregate `evidenceHash`, and
+scope identity. An unavailable reference keeps a null hash and names the
+limitation.
 
 ## Provenance
 
@@ -81,12 +102,17 @@ mode. Keep variable diff/evidence size separate from fixed references.
 - Ambiguity status and required clarification:
 - Model override approval ID/reason, if any:
 - Matching structured model override decision ID, if any:
+- Override requested/resolved tier, catalog revision, provider/model, role,
+  scope, approver, event, and reason (when applicable):
 
 ## Worker delivery candidates
 
 Every ballot/result row must identify the worker and execution context. Normalize
-an unused personality to `baseline` (`fuck_off` to `fuckoff`); record the model
-when exposed, or `not_exposed`, and effort/size when exposed, or `null`.
+an unused personality to `baseline` (`fuck_off` to `fuckoff`). A resolved row
+must carry exact provider/model/effort, catalog path/revision/SHA-256, and
+host-authenticated runtime availability. If runtime metadata is missing,
+`not_exposed` is a blocked/limited historical label and never successful
+resolution evidence; effort may be `null`.
 
 | Worker role | Worker/session name | Session ID | Personality | Model | Effort/size | Receipt/result | Recommended terminal delivery outcome | Evidence |
 |---|---|---|---|---|---|---|---|---|

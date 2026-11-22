@@ -25,6 +25,12 @@ finding ID and severity. Persist the checkpoint before yielding, dispatching,
 or reporting; update it after each accepted receipt and before advancing.
 Use durable host-supported state, not an unsaved final message.
 
+A resume uses the saved continuation state, not a fresh request. Require the
+same assignment, request, role, phase, scope fingerprint, round, `packet_id`,
+and `evidence_hash`; re-hash referenced evidence. Resume may continue the saved
+next action or retransmit the original result, but never recompute, replace a
+worker, consume a round, or mutate finding evidence, severity, or outcome.
+
 ## Continue on every completed turn
 
 Subscribe to completion notifications when supported. A notification,

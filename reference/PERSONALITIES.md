@@ -1,6 +1,6 @@
 # Optional review personalities
 
-Version 0.4.1 personalities remain opt-in in 0.5.3 and change review tone and exploratory strategy.
+Version 0.4.1 personalities remain opt-in in 0.5.4 and change review tone and exploratory strategy.
 No personality is active by default. Select one explicitly for the Debater with
 `review.worker_personalities.debater`. Owner, Tie-Breaker, Helper, security-
 specialist, and human roles do not support a v0.4.1 personality.
@@ -29,9 +29,11 @@ every packet, manifest, receipt, and review record.
   usability, and token/operational efficiency, but only within explicit
   acceptance criteria. Broader caution alone never creates a blocker.
 
-`fuckoff` and `sycophant` default to `claude-haiku-5.5` at low effort;
-`claude-sonnet-5.5` is an alternative only with explicit human selection.
-Baseline, `chaotic`, and `gatekeeper` inherit the actual Owner model and effort.
+`fuckoff` and `sycophant` select the `creative` tier; `creative-strong` is an
+alternative only with an explicit current-session human selection. Baseline,
+`chaotic`, and `gatekeeper` inherit the resolved Owner `baseline-efficient`
+provider/model and effort. The active catalog resolves exact provider/model
+IDs; never infer or substitute them from the personality name.
 All overlays preserve context/output sizing inheritance, human input
 and output correlation, read-only authority, blocker thresholds, Critical/High
 policy, terminal delivery classifications, self-improvement rules, and

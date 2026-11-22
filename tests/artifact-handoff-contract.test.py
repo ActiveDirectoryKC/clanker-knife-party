@@ -31,7 +31,7 @@ assert schema_handoff["allOf"][0]["if"]["properties"]["artifactKind"] == {
 assert schema_handoff["properties"]["publish"]["allOf"][0]["if"]["properties"][
     "status"
 ] == {"const": "published"}
-assert schema["properties"]["skillVersion"] == {"const": "0.5.3"}
+assert schema["properties"]["skillVersion"] == {"const": "0.5.4"}
 
 with tempfile.TemporaryDirectory() as temporary_directory:
     temporary_root = Path(temporary_directory)

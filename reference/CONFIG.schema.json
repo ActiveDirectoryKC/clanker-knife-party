@@ -7,12 +7,15 @@
     "models": {
       "type": "object",
       "properties": {
-        "owner": { "type": "string", "minLength": 1 },
+        "owner_tier": { "const": "baseline-efficient" },
+        "catalog": { "type": "string", "minLength": 1 },
         "owner_effort": { "type": "string", "minLength": 1 },
-        "debater": { "type": "string", "minLength": 1 },
-        "tie_breaker": { "type": "string", "minLength": 1 },
-        "helper": { "type": "string", "minLength": 1 },
-        "security_specialist": { "type": "string", "minLength": 1 }
+        "debater_tier": { "const": "baseline-efficient" },
+        "creative_tier": { "const": "creative" },
+        "creative_strong_tier": { "const": "creative-strong" },
+        "tie_breaker_tier": { "const": "inherit-owner-baseline" },
+        "helper_tier": { "const": "inherit-owner-baseline" },
+        "security_specialist_tier": { "const": "inherit-owner-baseline" }
       },
       "additionalProperties": false
     },

@@ -13,7 +13,14 @@ attribution_fields = {
     "workerName",
     "sessionId",
     "personality",
+    "provider",
+    "modelTier",
     "model",
+    "effort",
+    "catalogPath",
+    "catalogRevision",
+    "catalogSha256",
+    "runtimeAvailability",
     "effortSize",
 }
 allowed_personalities = ["baseline", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
@@ -26,13 +33,30 @@ assert result_schema["properties"]["personality"]["enum"] == allowed_personaliti
 assert candidate_schema["properties"]["effortSize"]["type"] == ["string", "null"]
 assert result_schema["properties"]["effortSize"]["type"] == ["string", "null"]
 assert batch_schema["properties"]["effortSize"]["type"] == ["string", "null"]
+assert candidate_schema["properties"]["modelTier"]["$ref"] == "#/$defs/modelTier"
 
 complete_row = {
     "workerRole": "Debater",
     "workerName": "Ephemeral Debater 001",
     "sessionId": "session-001",
     "personality": "baseline",
+    "provider": "github-copilot",
+    "modelTier": "baseline-efficient",
     "model": "exact-owner-model",
+    "effort": "low",
+    "catalogPath": "reference/MODEL_CATALOG.json",
+    "catalogRevision": "portable-tier-catalog-1",
+    "catalogSha256": "0" * 64,
+    "runtimeAvailability": {
+        "available": True,
+        "provider": "github-copilot",
+        "model": "exact-owner-model",
+        "effort": "low",
+        "source": "test-runtime-status",
+        "observedAt": "2026-11-21T00:00:00Z",
+        "evidenceReference": "runtime-test-001",
+        "hostAuthenticated": True,
+    },
     "effortSize": None,
     "receiptId": "receipt-001",
     "recommendedClassification": "DESIRED_INFORMATION_ACQUIRED",
@@ -54,6 +78,8 @@ for ballot_row in ballot_rows:
     assert ballot_row["personality"] in allowed_personalities
     assert ballot_row["workerRole"] and ballot_row["workerName"] and ballot_row["sessionId"]
     assert ballot_row["model"]
+    assert "provider" in ballot_row
+    assert "modelTier" in ballot_row
     assert ballot_row["effortSize"] is None or ballot_row["effortSize"]
 
 print("Ballot attribution test passed: incomplete rows rejected; complete rows accepted")

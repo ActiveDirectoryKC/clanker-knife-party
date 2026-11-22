@@ -4,14 +4,30 @@ Fictitious example only.
 
 ```json
 {
-  "skillVersion": "0.5.3",
+  "skillVersion": "0.5.4",
   "reviewMode": "light-commit",
   "receipt": {
     "requestId": "ckp-example-001",
     "assignmentId": null,
     "sessionId": "ephemeral-debater-001",
     "workerRole": "Debater",
+    "provider": "github-copilot",
+    "modelTier": "baseline-efficient",
     "model": "mai-code-2-flash",
+    "effort": "low",
+    "catalogPath": "reference/MODEL_CATALOG.json",
+    "catalogRevision": "portable-tier-catalog-1",
+    "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe",
+    "runtimeAvailability": {
+      "available": true,
+      "provider": "github-copilot",
+      "model": "mai-code-2-flash",
+      "effort": "low",
+      "source": "copilot-runtime-model-status",
+      "observedAt": "2026-11-21T00:00:00Z",
+      "evidenceReference": "runtime-status-example-001",
+      "hostAuthenticated": true
+    },
     "personality": "none",
     "independentLightReviewRequired": false,
     "project": "example-project",
@@ -23,11 +39,84 @@ Fictitious example only.
   },
   "packet": {
     "packetId": "packet-example-001",
-    "evidenceHash": "sha256:evidence-manifest-hash",
+    "evidenceHash": "16d4feb73e523824c676d7d62ad7c7807bef564458dacb682355b635ddb80a1d",
+    "evidenceManifest": {
+      "scopeFingerprint": "sha256:example-scope",
+      "aggregateHash": "16d4feb73e523824c676d7d62ad7c7807bef564458dacb682355b635ddb80a1d",
+      "references": [
+        {
+          "artifactId": "example-evidence",
+          "locator": "example://bounded-validation",
+          "trackedFile": false,
+          "available": true,
+          "contentHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "scopeFingerprint": "sha256:example-scope",
+          "limitation": null
+        }
+      ]
+    },
+    "packetTier": "compact-light",
+    "contextManifest": {
+      "modelFiles": [
+        {
+          "path": "SKILL.md",
+          "contentHash": "54f732b22da5c7fda9a45acee1f51430703e512e0248b86c93f28615480e10c5",
+          "bytes": 15865,
+          "lines": 267
+        },
+        {
+          "path": "reference/DEBATER.md",
+          "contentHash": "4e403cf870262ab9a4942e2b8b5d3ea7300f95077f1c6d7e19abc76001e2b2ba",
+          "bytes": 4936,
+          "lines": 126
+        }
+      ],
+      "excludedFiles": [
+        {
+          "path": "reference/REVIEW_RECORD.schema.json",
+          "reason": "Validation-only; not ordinary model context."
+        },
+        {
+          "path": "reference/validate_packet_contract.py",
+          "reason": "Validation-only; not ordinary model context."
+        },
+        {
+          "path": "reference/validate_artifact_handoff.py",
+          "reason": "Validation-only; not ordinary model context."
+        },
+        {
+          "path": "reference/validate_no_write_receipts.py",
+          "reason": "Validation-only; not ordinary model context."
+        },
+        {
+          "path": "reference/REVIEW_RECORD.md",
+          "reason": "Template; not ordinary model context."
+        },
+        {
+          "path": "reference/OWNER_DISPOSITION.md",
+          "reason": "Template; not ordinary model context."
+        },
+        {
+          "path": "reference/PROVENANCE.md",
+          "reason": "Template; not ordinary model context."
+        }
+      ],
+      "reviewedRevision": "example-pending-tree",
+      "modelBytes": 20801,
+      "modelLines": 393
+    },
     "decision": "Add bounded input validation.",
     "proposal": "Reuse the existing validation framework.",
     "nonGoals": ["No API redesign"],
     "invariants": ["Reject malformed input without changing valid behavior"],
+    "securityClassification": "none",
+    "baseRevision": "example-base",
+    "reviewedRevision": "example-pending-tree",
+    "scopeFingerprint": "sha256:example-scope",
+    "validationState": {
+      "status": "complete",
+      "limitations": []
+    },
     "changedFiles": ["src/example.ps1"],
     "expectedOutcomeVocabulary": ["PASS", "BLOCK", "REVISIONS"],
     "terminalDeliveryOutcomeVocabulary": [
@@ -50,7 +139,24 @@ Fictitious example only.
     "personalitySource": "baseline-omitted",
     "modelConfiguration": {
       "ownerSessionId": "owner-001",
-      "exactModel": "mai-code-2-flash",
+      "requestedTier": "baseline-efficient",
+      "resolvedProvider": "github-copilot",
+      "resolvedModel": "mai-code-2-flash",
+      "resolvedEffort": "low",
+      "catalogPath": "reference/MODEL_CATALOG.json",
+      "catalogRevision": "portable-tier-catalog-1",
+      "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe",
+      "runtimeAvailability": {
+        "available": true,
+        "provider": "github-copilot",
+        "model": "mai-code-2-flash",
+        "effort": "low",
+        "source": "copilot-runtime-model-status",
+        "observedAt": "2026-11-21T00:00:00Z",
+        "evidenceReference": "runtime-status-example-001",
+        "hostAuthenticated": true
+      },
+      "resolutionSource": "owner-baseline-inheritance",
       "modelSource": "inherit-current-session",
       "contextSizing": "inherit-current-session",
       "outputSizing": "inherit-current-session",
@@ -71,12 +177,13 @@ Fictitious example only.
     "baseRevision": "example-base",
     "reviewedRevision": "example-pending-tree",
     "finalRevision": "example-final-tree",
+    "reviewScopeFingerprint": "sha256:example-scope",
     "reviewDepth": "light-commit",
     "securityClassification": "none"
   },
   "participants": {
-    "owner": { "identity": "Owner", "session": "owner-001", "model": "mai-code-2-flash" },
-    "debater": { "identity": "Debater", "session": "ephemeral-debater-001", "model": "mai-code-2-flash" }
+    "owner": { "identity": "Owner", "session": "owner-001", "modelTier": "baseline-efficient", "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "catalogPath": "reference/MODEL_CATALOG.json", "catalogRevision": "portable-tier-catalog-1", "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe", "runtimeAvailability": { "available": true, "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "source": "copilot-runtime-model-status", "observedAt": "2026-11-21T00:00:00Z", "evidenceReference": "runtime-status-example-001", "hostAuthenticated": true }, "personality": "none" },
+    "debater": { "identity": "Debater", "session": "ephemeral-debater-001", "modelTier": "baseline-efficient", "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "catalogPath": "reference/MODEL_CATALOG.json", "catalogRevision": "portable-tier-catalog-1", "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe", "runtimeAvailability": { "available": true, "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "source": "copilot-runtime-model-status", "observedAt": "2026-11-21T00:00:00Z", "evidenceReference": "runtime-status-example-001", "hostAuthenticated": true }, "personality": "none" }
   },
   "ownerDelivery": {
     "classification": "DESIRED_INFORMATION_ACQUIRED",
@@ -110,7 +217,23 @@ Fictitious example only.
         "workerName": "Ephemeral Debater 001",
         "sessionId": "ephemeral-debater-001",
         "personality": "baseline",
+        "provider": "github-copilot",
+        "modelTier": "baseline-efficient",
         "model": "mai-code-2-flash",
+        "effort": "low",
+        "catalogPath": "reference/MODEL_CATALOG.json",
+        "catalogRevision": "portable-tier-catalog-1",
+        "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe",
+        "runtimeAvailability": {
+          "available": true,
+          "provider": "github-copilot",
+          "model": "mai-code-2-flash",
+          "effort": "low",
+          "source": "copilot-runtime-model-status",
+          "observedAt": "2026-11-21T00:00:00Z",
+          "evidenceReference": "runtime-status-example-001",
+          "hostAuthenticated": true
+        },
         "effortSize": "low",
         "receiptId": "ckp-example-001",
         "recommendedClassification": "DESIRED_INFORMATION_ACQUIRED",

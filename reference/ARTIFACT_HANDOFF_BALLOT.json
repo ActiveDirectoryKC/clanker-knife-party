@@ -55,7 +55,23 @@
       "workerName": "Implement 0.5.3 handoff",
       "sessionId": "f80aed24-a5df-40f0-894c-2e7faa41d683",
       "personality": "baseline",
+      "provider": "not_exposed",
+      "modelTier": "baseline-efficient",
       "model": "not_exposed: Auto mode does not expose the concrete model ID",
+      "effort": null,
+      "catalogPath": "reference/MODEL_CATALOG.json",
+      "catalogRevision": "portable-tier-catalog-1",
+      "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe",
+      "runtimeAvailability": {
+        "available": false,
+        "provider": "not_exposed",
+        "model": "not_exposed",
+        "effort": null,
+        "source": "legacy-artifact-ballot-limitation",
+        "observedAt": "2026-11-21T00:00:00Z",
+        "evidenceReference": "legacy-not-exposed",
+        "hostAuthenticated": true
+      },
       "effortSize": null,
       "outcome": "PASS",
       "evidence": "Direct review and focused model/polling policy, artifact, attribution, personality, and receipt tests passed."

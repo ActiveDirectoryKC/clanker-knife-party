@@ -10,6 +10,10 @@ Read only the prompt needed by the selected mode:
 For `self-improvement-test`, also load `reference/SELF_IMPROVEMENT_TEST.md`.
 The core workflow defines shared authority, model, and delivery policy; role
 prompts use the packet and may not override it.
+Dispatch only with the requested capability tier and the exact catalog
+resolution in the packet. Baseline roles inherit the Owner's resolved
+baseline-efficient provider/model/effort/sizing; creative overlays use their
+catalog tier. A missing or changed resolution blocks dispatch.
 
 Optional Debater personalities are normalized `none`, `fuckoff`, `sycophant`,
 `chaotic`, or `gatekeeper`. The default is `none`. A `chaotic` Debater requires

@@ -13,6 +13,7 @@
 !/tests/artifact-handoff-contract.test.py
 !/tests/ballot-attribution-contract.test.py
 !/tests/ballot-attribution-contract.test.py
+!/tests/packet-contract.test.py
 
 /.DS_Store
 /Desktop.ini

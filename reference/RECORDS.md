@@ -2,6 +2,29 @@
 
 Load for `full-final`, any finding, any security trigger, or record completion. Load the individual templates below only when their artifact is required.
 
+## Semantic validator manifest
+
+JSON Schema validates shape only. Run each validator only for its trigger, in
+this order:
+
+| Trigger | Validator | Coverage |
+|---|---|---|
+| Completed canonical record | `reference/REVIEW_RECORD.schema.json` | Shape, enums, required and conditional fields |
+| Packet/evidence/tier or resume record | `reference/validate_packet_contract.py` | Mode/tier shape, canonical evidence aggregate and scope, tracked context path containment/hashes/totals/exclusions, and cross-role/model/worker/receipt resume correlation |
+| Triggered self-improvement batch/no-write receipt | `reference/validate_no_write_receipts.py` | Equal authenticated no-write fingerprints, conditional optimization mode rows, batch/case invariants |
+| Completion artifact requested | `reference/validate_artifact_handoff.py` | Path/hash/revision, handoff, publish and capability blockers |
+| Completed record or final gate | The semantic checklist below | Cross-object receipt identity, C/H gate, authority, model/sizing, evidence and disposition correlation |
+
+Structural validation does not replace semantic validation. Record the exact
+commands, exit codes, loaded validator files, and limitations. Passing one
+validation class does not close another triggered class.
+
+The automated validators cannot independently prove content behind an
+unavailable external artifact, authenticate a human decision event, inspect a
+private `SecurityRisks.md` ledger, or establish host availability. Those
+remain explicit manual/host checks with receipts and must not be represented
+as having run unless their command or host evidence is recorded.
+
 ## Owner disposition and native-alternative check
 
 Owner must explicitly disposition every Debater blocker and every non-blocking
@@ -129,12 +152,20 @@ record can be complete:
     participating worker/role with scope, conclusion, severity/confidence,
     evidence, and a planned Owner response.
 14. Require each worker receipt and participant to match the actual selected
-    role/personality model and effort. Baseline and neutral roles inherit the
-    actual Owner; `fuckoff` and `sycophant` default to
-    `claude-haiku-5.5` at low effort. Any other non-default model requires one
-    current-session structured human override decision matching role, exact
-    approved model, scope fingerprint, approver, event, and reason. Requested
-    defaults alone are not proof of actual model or effort.
+    role/personality tier and catalog resolution. Baseline and neutral roles
+    inherit the Owner's resolved `baseline-efficient` provider/model/effort.
+    `fuckoff` and `sycophant` require the `creative` tier. `creative-strong`
+    or another non-default selection requires one current-session structured
+    human override decision matching role, requested/resolved tier, exact
+    provider/model, catalog revision, scope fingerprint, approver, event, and
+    reason. A tier alias or requested default alone is not resolution evidence.
+    Require catalog path/revision/SHA-256 byte equality plus explicit
+    host-authenticated runtime provider/model/effort availability. `not_exposed`
+    cannot close or satisfy this check.
+    A `creative-strong` override must also match decision role, requested and
+    resolved tier, provider/model/effort, catalog metadata/hash, runtime
+    evidence, scope, decision/event IDs, timestamp, identity, exact reason, and
+    approval-text hash. Any mismatch blocks.
 15. Set `recordComplete=true` only after these checks pass. Otherwise the record
     is incomplete and the gate remains `BLOCK`.
 16. For any record of an implemented self-improvement recommendation or
@@ -171,8 +202,10 @@ record can be complete:
     `comparisonRows`, `selfImprovementRows`, and self-improvement batch
     receipts) to identify `workerRole`, `workerName`, `sessionId`, normalized
     `personality` (`baseline` when no overlay is active), `model`, and
-    `effortSize`. Record `not_exposed` for unavailable model information and
-    `null` for unavailable effort/size; never infer or omit those fields.
+    `effortSize`, plus catalog and runtime-resolution metadata for a resolved
+    model. `not_exposed` may describe a blocked historical/unexecuted
+    limitation, but cannot be a resolved packet/receipt or close a gate.
+    Record `null` for unavailable effort/size; never infer omitted fields.
 20. Require host-authenticated event resolution for every human decision,
     model override, commit authorization, and push authorization. Cross-check
     event ID, authenticated status, identity, scope fingerprint, and exact
@@ -183,9 +216,10 @@ Canonical JSON is the authoritative record. Generate Markdown from JSON only for
 human review, export, or full-final presentation; do not maintain two
 independent hand-authored records.
 
-- `light-commit` PASS: compact receipt JSON with review mode, packet/evidence
-  hash, immutable scope, validation result, confidence, C/H status, and final
-  outcome plus the single Owner terminal delivery classification. Omit
+- `light-commit` PASS: compact receipt JSON with review mode, tier,
+  packet/evidence hash, immutable scope, validation result, confidence, C/H
+  status, and final outcome plus the single Owner terminal delivery
+  classification. Omit
   for/against prose, OWNER_DISPOSITION, and PROVENANCE artifacts when there
   are no findings and no security trigger.
 - `full-final`, any finding, any security trigger, or a prior REVISIONS/BLOCK:

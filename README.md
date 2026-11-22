@@ -6,7 +6,7 @@ Tie-Breaker, Helper, and optional security roles challenge, collect evidence,
 and gate decisions without silently taking implementation or publication
 authority.
 
-Version: **0.5.3**
+Version: **0.5.4**
 
 ## How it works
 
@@ -30,7 +30,7 @@ durable checkpoint and a supported coordinator wakeup.
 
 ## Optional review personalities
 
-Version 0.5.3 retains the opt-in Debater personality feature from 0.4.1 and
+Version 0.5.4 retains the opt-in Debater personality feature from 0.4.1 and
 requires exact artifact and result handoffs before completion.
 Choose `fuckoff`, `sycophant`, `chaotic`, or `gatekeeper` explicitly for the
 Debater through `review.worker_personalities.debater`. The omitted/null setting
@@ -50,9 +50,10 @@ terminal outcomes, severity policy, or commit/push authorization. `chaotic`
 requires a separate independent baseline Debater review over the same immutable
 scope. See [`reference/PERSONALITIES.md`](reference/PERSONALITIES.md).
 
-The Owner defaults to `mai-code-2-flash` at low effort. Neutral roles inherit
-the actual Owner model and effort; `fuckoff` and `sycophant` default to
-`claude-haiku-5.5` at low effort. Record actual, not assumed, model metadata.
+The portable Owner default is the `baseline-efficient` tier. Neutral roles
+inherit its runtime resolution; `fuckoff` and `sycophant` use the `creative`
+tier. Exact provider/model IDs come only from the explicit runtime catalog and
+are recorded after resolution, never used as portable defaults.
 
 ## Quick start
 
@@ -80,13 +81,19 @@ security, and authority gates. A missing test inventory is an evidence gap, not
 a successful run.
 See [`reference/SELF_IMPROVEMENT_TEST.md`](reference/SELF_IMPROVEMENT_TEST.md).
 
+The 0.5.x low-context contract selects one packet tier and lazy-loads only
+triggered leaves. Unchanged evidence is reused by packet/evidence hash, and
+same-assignment resume cannot recompute or replace work. Triggered unavailable
+fields use explicit `null` and availability metadata; no role-specific token
+or output cap is imposed.
+
 ## Testing and evidence
 
 The repository uses read-only controls and fixtures for seeded correctness
 defects, prompt-injection resistance, role/authority boundaries, security
 scope, specification and Active Directory reviews, PowerShell behavior, and
 Python behavior. These tests provide evidence, not exhaustive validation.
-Version 0.5.3 adds a deterministic artifact-handoff validator and C1-C4
+Version 0.5.4 retains the deterministic artifact-handoff validator and C1-C4
 coverage for exact artifact identity, verification, blockers, and publish
 failures. Run `python -B tests/artifact-handoff-contract.test.py` and validate
 completed records with `python -B reference/validate_artifact_handoff.py
@@ -122,8 +129,8 @@ environment, browser, or identity evidence is a limitation or
 The workflow evolved through versioned review rounds for receipt correlation,
 dispositions, provenance, final gates, explicit terminal delivery, model/size
 inheritance, and self-improvement tests. Git history and the existing archive
-mechanism preserve prior material. The `fuckoff`/`fuck_off` Debater mode is intentionally queued for 0.4.1 and is
-not implemented.
+mechanism preserve prior material. The `fuckoff` Debater mode is implemented;
+the `fuck_off` input alias is normalized to `fuckoff`.
 
 ## Public-release status
 

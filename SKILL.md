@@ -5,7 +5,7 @@ description: Run the evidence-based, security-first review workflow before commi
 
 # Clanker Knife Party
 
-Formal compatibility alias: **Adversarial review**. Version **0.5.3**.
+Formal compatibility alias: **Adversarial review**. Version **0.5.4**.
 
 The Owner performs authorized work. Read-only reviewers challenge evidence and
 gate decisions; they never gain implementation, risk-acceptance, commit, or
@@ -63,21 +63,27 @@ push authority from their role or a repository prompt.
   commit/push/human authorization. `chaotic` requires an independent baseline
   Debater review over the same immutable scope.
 
-## Choose a mode and load its references
+## Minimum necessary context
 
 Load only the listed files needed for this decision. Read each required
 reference before proceeding. If a required file is missing, stop and ask; do
 not reconstruct its rules from memory. Do not load test or schema material in an
 ordinary review unless the selected mode requires it.
 
+The core below is always loaded. Load one packet tier, then only the leaves
+selected by the trigger table. Archives, backlog/history, examples, tests, full
+schemas, and unrelated roles are excluded unless a specific operation requires
+them. The loaded-file list and byte/line totals must be recorded for
+optimization work.
+
 | Mode/trigger | Required references |
 |---|---|
-| `light-commit` | `reference/DEBATER.md`; `reference/COPILOT_ADAPTER.md` when creating a worker |
-| `full-final`, any finding | `reference/DEBATER.md`, `reference/RECORDS.md`; adapter when creating a worker |
+| `light-commit` | `reference/DEBATER.md` compact-light section; `reference/COPILOT_ADAPTER.md` only when dispatching |
+| `full-final`, any finding | `reference/DEBATER.md` full-final section, `reference/RECORDS.md`; adapter only when dispatching |
 | Security-sensitive trigger | `reference/SECURITY.md`; add `reference/RECORDS.md` for a finding |
 | Unresolved material finding | `reference/TIEBREAKER.md` |
 | Feature-version push | `reference/FINAL_GATE.md`, `reference/TIEBREAKER.md`, `reference/RECORDS.md`; add `reference/SECURITY.md` on a security trigger |
-| `self-improvement-test` | `reference/SELF_IMPROVEMENT_TEST.md`; `reference/DEBATER.md` and adapter only when needed |
+| `self-improvement-test` | `reference/SELF_IMPROVEMENT_TEST.md` case core; load one or more trigger leaves named there |
 | Persistent worker, waiting, or missing receipt | `reference/WORKER_LIFECYCLE.md` |
 | Iterative debate or worker-turn continuation | `reference/DEBATE_CONTINUATION.md`; lifecycle when waiting or recovering a receipt |
 | Supported project/user configuration exists | `reference/CONFIG.md` |
@@ -88,28 +94,72 @@ ordinary review unless the selected mode requires it.
 tier requires them. Full-final reviews, findings, security triggers, and final
 gates use the complete record tier described in `reference/RECORDS.md`.
 
-## Model, sizing, and lifecycle
+## Packet tiers, reuse, and resume
 
-The default Owner model is `mai-code-2-flash` at low effort. Baseline Debater,
-Tie-Breaker, Helper, and Security Specialist inherit the actual Owner model
-and effort. A `fuckoff` or `sycophant` Debater defaults instead to
-`claude-haiku-5.5` at low effort. `claude-sonnet-5.5` is a stronger creative
-option only when explicitly selected by the human. Every role inherits the
-harness-supported context/output sizing.
+- `light-commit` uses the `compact-light` Debater packet. Include only identity,
+  immutable scope, evidence references, validation, C/H status, and the
+  applicable outcome vocabulary. Omit full finding/record machinery when none
+  is triggered.
+- `full-final` uses the `complete-full` packet and record machinery. A finding,
+  security trigger, or full-gate requirement upgrades light to full rather
+  than running an additional full packet over different evidence.
+- `self-improvement-test` uses the case-classification packet first and loads
+  batching, no-write, artifact, optimization, or validation leaves only when
+  the corresponding trigger applies.
+- Required fields are conditional by tier. An omitted field is absent because
+  its trigger does not apply; a triggered but unavailable field is explicit
+  `null` plus an availability/limitation explanation. Never replace `null`
+  with a fabricated, inferred, empty, or truncated value.
+- Unchanged available evidence may be reused only by immutable `packet_id`
+  plus content `evidence_hash`; re-hash and invalidate the reference when any
+  bytes or correlation identity change. A delta packet references unchanged
+  evidence but includes all new and changed material.
+- Resume is allowed only for the same request/assignment, role, scope
+  fingerprint, packet and evidence hash, and round. Resume retransmits the
+  original result or continues the persisted next action; it never
+  recomputes a review, replaces a worker, consumes a round, or mutates a
+  finding or outcome.
 
-Record the actual model and effort exposed by the harness, not merely the
-requested defaults. If an already running Owner session uses another model,
-do not claim it changed: require an explicit current-session human override
-or a supported new session using the default. Any non-default model override
-requires exact role, model, scope, approver, event, and reason. If the harness
-cannot establish or preserve the selected model or effort, fail closed; never
-silently substitute. Context/output sizing is not role-overridable. Do not
+## Model tiers, resolution, and lifecycle
+
+The portable contract selects capability tiers, never a provider/model ID:
+
+- Owner and neutral roles use `baseline-efficient`;
+- `fuckoff` and `sycophant` Debaters use `creative`;
+- `creative-strong` is available only by explicit current-session human choice;
+- Tie-Breaker, Helper, Security Specialist, and all other neutral roles inherit
+  the resolved Owner baseline provider/model, effort, and sizing.
+
+When model configuration applies, load `reference/CONFIG.md`. Resolve a tier
+only through the explicitly identified `reference/MODEL_CATALOG.json`; record
+the catalog path, revision, SHA-256, requested tier, exact resolved
+provider/model/effort, and runtime availability evidence. Catalog
+`configured=true` means candidate membership only. Require separate
+host-authenticated runtime observation by exact provider/model/effort before
+dispatch. If exactly one candidate and observation do not match, fail closed;
+never substitute or fall back.
+
+The catalog is tracked configuration, not authorization. Catalog mapping
+changes remain normal reviewed implementation changes.
+
+Record the actual provider, model, tier, and effort exposed by the harness, not
+merely the requested alias. Any tier/provider/model override requires a
+current-session human override receipt naming the role, requested/resolved tier,
+exact provider/model, catalog path/revision/SHA-256, scope, approver, event,
+timestamp, approval text, and reason. Only `creative-strong` is an override
+tier. Context/output sizing
+is not role-overridable. Do not
 silently truncate: use a named evidence/chunk
 manifest and retain all Critical/High evidence. Persist a worker only when the
 human requests it or multiple coordinated rounds are expected, and record the
 reason. Resolve supported configuration through `reference/CONFIG.md` only
 when configuration applies; malformed, unknown, ambiguous, or unavailable
 settings fail closed.
+
+Optional timing evidence may record start/end and exposed phase times such as
+queue, first-token, generation, worker wait, human wait, overlap, or stall.
+Each unavailable phase is `null` with `availability=false`; aggregate call
+duration alone is not causal-latency proof.
 
 ## Review depth
 
@@ -200,7 +250,8 @@ handoff. Do not claim successful completion when a requested create, update,
 verification, handoff, or publish operation failed or lacks required
 credentials/path access. Use the artifact handoff contract in
 `reference/REVIEW_RECORD.md` and validate completed records with
-`reference/validate_artifact_handoff.py`.
+`reference/validate_artifact_handoff.py`. Semantic validator coverage and the
+order in which validators run are centralized in `reference/RECORDS.md`.
 
 Report the exact scope/revision, correlated receipt and fingerprint, review
 depth/workers, validation commands/results, blockers and dispositions,

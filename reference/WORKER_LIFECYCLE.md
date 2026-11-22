@@ -98,3 +98,14 @@ matching retransmission can then close only that delivery defect; it does not
 alter severity or gate policy. A missing or still mismatched retransmission is
 `RESULT_DELIVERY_STALLED`, not a substantive review failure, and the final gate
 remains `BLOCK`/incomplete.
+
+## Resume checkpoint
+
+A resume uses the original assignment only. Before continuing, match the
+saved request/assignment, worker/session, role, round, scope fingerprint,
+`packet_id`, packet/evidence hashes, worker name, effective model, model-policy
+fingerprint, and compatibility fingerprint; re-hash any referenced evidence.
+Matching resume state may continue the saved next action or request one
+retransmission of the original result. It must not recompute, replace the
+worker, advance a round, or mutate findings, severity, or outcome. A
+hash/correlation mismatch invalidates the checkpoint and keeps the gate open.

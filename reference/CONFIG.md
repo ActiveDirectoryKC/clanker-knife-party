@@ -16,12 +16,15 @@ Configuration precedence is:
 
 ```yaml
 models:
-  owner: mai-code-2-flash
+  owner_tier: baseline-efficient
+  catalog: reference/MODEL_CATALOG.json
   owner_effort: low
-  debater: same-as-owner
-  tie_breaker: same-as-owner
-  helper: same-as-owner
-  security_specialist: same-as-owner
+  debater_tier: baseline-efficient
+  creative_tier: creative
+  creative_strong_tier: creative-strong
+  tie_breaker_tier: inherit-owner-baseline
+  helper_tier: inherit-owner-baseline
+  security_specialist_tier: inherit-owner-baseline
 
 review:
   rebaseline_after: 10
@@ -44,29 +47,46 @@ major_change_triggers:
   # Add project-specific security or operational triggers here.
 ```
 
+## Capability-tier resolution
+
+- Portable configuration contains tier aliases only. Resolve them at runtime
+  from the exact catalog named by `models.catalog`.
+- `baseline-efficient` is the provider-independent Owner/neutral default.
+  `creative` is the default for `fuckoff` and `sycophant`. `creative-strong`
+  is an explicit current-session human override tier, not a silent fallback.
+- Tie-Breaker, Helper, Security Specialist, and any neutral Debater inherit
+  the exact provider/model resolved for the Owner baseline, including effort
+  and inherited sizing. A provider-specific ID in portable YAML is invalid.
+- The catalog lists configured provider entries, exact provider/model
+  candidates, priority, and a revision. `configured=true` is membership, not
+  runtime availability. Obtain separate host-authenticated runtime evidence
+  for the exact provider/model/effort with source, timestamp, and reference.
+  Resolve only when exactly one catalog candidate and runtime observation
+  match. Never choose a fallback or priority substitute automatically. A
+  missing/stale catalog, unknown tier, ambiguous candidate, unavailable
+  observation, or harness mismatch blocks dispatch.
+- Packets, receipts, participants, worker ballots, and override decisions carry
+  the requested tier plus exact resolved provider/model/effort, catalog path,
+  revision, SHA-256, and runtime evidence. A tier alias alone is not proof.
+- The tracked catalog is configuration, not authorization. Catalog mapping
+  edits follow normal skill-change implementation/review; unchanged catalog
+  use does not itself require a human override receipt.
+
 ## Rules for overrides
 
-- Resolve model identifiers against the active harness.
-- Owner defaults to `mai-code-2-flash` at low effort. Baseline Debater and
-  neutral roles inherit the actual Owner model and effort. `fuckoff` and
-  `sycophant` Debaters default to `claude-haiku-5.5` at low effort.
-  `claude-sonnet-5.5` is a stronger creative option only by explicit human
-  selection. Context/output sizing remains inherited.
-- Only a current-session explicit human role-model override may choose a
-  different supported model; record the approver, role, exact model, scope, and
-  reason in one structured override decision receipt. Reference its decision ID
-  from the packet and require the role, exact model, scope fingerprint,
-  approving identity, approval event, and timestamp to match. If the selected
-  model is unavailable, stop and ask—do not substitute.
-- The default Owner model is `mai-code-2-flash`; `same-as-owner` selects
-  inheritance for the other roles, subject to the two personality defaults.
-  A concrete model that differs from the applicable default requires an
-  explicit current-session human override receipt and must match the active
-  harness. `inherit-current-session` for Owner is not proof the actual current
-  model is the default; if it differs, the matching human override is required.
+- Only a current-session explicit human role-model override may choose the
+  `creative-strong` tier. No other override tier is defined. Record approver,
+  role, requested/resolved tier, exact provider/model/effort, scope, catalog
+  path/revision/SHA-256, decision/event IDs, timestamp, exact reason and
+  approval-text evidence in one authenticated decision receipt. Mismatch or
+  unavailable runtime evidence stops.
 - Resolve and record actual model and effort, not just requested values. If the
   harness cannot verify or apply either, fail closed instead of silently
-  substituting. Record overrides with exact role, model, scope and evidence.
+  substituting. `not_exposed`, `unknown`, or an absent runtime provider/model/
+  effort is not resolution evidence and must not inherit the requested catalog
+  model. Record the explicit unavailable runtime limitation/blocker and do not
+  dispatch or close a gate. `not_exposed` may label historical/non-executed
+  ballots only; it is invalid in a resolved packet/receipt.
 - `worker_lifecycle` must be `ephemeral` or `persistent`.
 - `max_default_rounds` must be the integer `1` unless a current-session human
   choice explicitly allows a bounded second round for this review.
@@ -103,8 +123,9 @@ major_change_triggers:
   mandatory security triggers.
 - Allowed top-level keys are exactly `models`, `review`, `budgets`,
   `authorities`, and `major_change_triggers`.
-- Allowed nested model keys are exactly `owner`, `owner_effort`, `debater`, `tie_breaker`, and
-  `helper`, and `security_specialist`.
+- Allowed nested model keys are exactly `owner_tier`, `catalog`, `owner_effort`,
+  `debater_tier`, `creative_tier`, `creative_strong_tier`, `tie_breaker_tier`,
+  `helper_tier`, and `security_specialist_tier`.
 - Allowed review keys are exactly `rebaseline_after`, `stall_minutes`, and
   `polling_seconds`, `worker_lifecycle`, `max_default_rounds`, and
   `worker_personalities`.

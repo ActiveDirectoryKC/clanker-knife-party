@@ -12,6 +12,9 @@ personality_doc = (root / "reference" / "PERSONALITIES.md").read_text(encoding="
 readme = (root / "README.md").read_text(encoding="utf-8")
 lifecycle_doc = (root / "reference" / "WORKER_LIFECYCLE.md").read_text(encoding="utf-8")
 continuation_doc = (root / "reference" / "DEBATE_CONTINUATION.md").read_text(encoding="utf-8")
+model_catalog = json.loads(
+    (root / "reference" / "MODEL_CATALOG.json").read_text(encoding="utf-8")
+)
 
 personality_schema = (
     config_schema["properties"]["review"]["properties"]["worker_personalities"]
@@ -32,7 +35,7 @@ assert record_personality["properties"]["tieBreaker"] == {"const": "none"}
 assert record_personality["properties"]["debater"]["enum"] == [
     "none", "fuckoff", "sycophant", "chaotic", "gatekeeper"
 ]
-assert record_schema["properties"]["skillVersion"] == {"const": "0.5.3"}
+assert record_schema["properties"]["skillVersion"] == {"const": "0.5.4"}
 
 receipt_definition = record_schema["$defs"]["reviewReceipt"]
 assert "personality" in receipt_definition["required"]
@@ -75,19 +78,35 @@ for required_link in (
 example_text = (root / "examples" / "light-commit-pass.md").read_text(encoding="utf-8")
 example_json = example_text.split("```json\n", 1)[1].split("\n```", 1)[0]
 example = json.loads(example_json)
-assert example["skillVersion"] == "0.5.3"
+assert example["skillVersion"] == "0.5.4"
 assert example["packet"]["workerPersonalities"]["debater"] == "none"
 assert example["receipt"]["personality"] == "none"
 assert example["receipt"]["independentLightReviewRequired"] is False
-assert example["participants"]["owner"]["model"] == "mai-code-2-flash"
+assert example["participants"]["owner"]["modelTier"] == "baseline-efficient"
+assert example["participants"]["owner"]["provider"] == "github-copilot"
 assert example["receipt"]["model"] == example["participants"]["owner"]["model"]
 assert example["ownerDelivery"]["workerCandidates"][0]["effortSize"] == "low"
 
-assert "owner: mai-code-2-flash" in config_doc and "owner_effort: low" in config_doc
+assert "owner_tier: baseline-efficient" in config_doc and "owner_effort: low" in config_doc
 assert "`fuckoff` and `sycophant`" in personality_doc
-assert "`claude-haiku-5.5` at low effort" in personality_doc
-assert "`claude-sonnet-5.5`" in personality_doc and "explicit human selection" in personality_doc
-assert "Baseline, `chaotic`, and `gatekeeper` inherit the actual Owner model and effort" in personality_doc
+assert "select the `creative` tier" in personality_doc
+assert "`creative-strong`" in personality_doc and "explicit current-session human selection" in personality_doc
+assert "inherit the resolved Owner `baseline-efficient`" in personality_doc
+assert "provider/model ID" in skill_doc
+assert all(
+    provider_id not in skill_doc
+    for provider_id in ("mai-code", "claude-haiku", "claude-sonnet")
+)
+assert set(model_catalog["tiers"]) == {
+    "baseline-efficient",
+    "creative",
+    "creative-strong",
+}
+assert model_catalog["providers"][0]["configured"] is True
+assert "available" not in model_catalog["providers"][0]
+assert {
+    entry["tier"] for entry in model_catalog["providers"][0]["models"]
+} == set(model_catalog["tiers"])
 assert config_schema["properties"]["review"]["properties"]["polling_seconds"]["maxItems"] >= 9
 assert "[5, 5, 10, 10, 10, 30, 30, 30, 50]" in config_doc
 assert "5, 5, 10,\n10, 10, 30, 30, 30, and 50 seconds" in lifecycle_doc

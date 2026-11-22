@@ -28,9 +28,14 @@ optimization_ids = set()
 case_batches = {}
 
 context_optimization = record.get("contextOptimization")
-if not isinstance(context_optimization, dict):
+triggers = record.get("packet", {}).get("selfImprovementTriggers", {})
+no_write_triggered = triggers.get("noWrite") is True
+optimization_triggered = triggers.get("optimization") is True
+if optimization_triggered and not isinstance(context_optimization, dict):
     errors.append("contextOptimization must be an object.")
-else:
+elif context_optimization is not None and not isinstance(context_optimization, dict):
+    errors.append("contextOptimization must be an object when present.")
+elif isinstance(context_optimization, dict):
     modes = context_optimization.get("modes")
     if not isinstance(modes, list):
         errors.append("contextOptimization.modes must be an array.")
@@ -60,32 +65,35 @@ for index, batch in enumerate(batches):
         errors.append(label + " must be an object.")
         continue
 
-    before = batch.get("noWriteBeforeFingerprint")
-    after = batch.get("noWriteAfterFingerprint")
-    if not isinstance(before, str) or not before:
-        errors.append(label + ".noWriteBeforeFingerprint must be a nonempty string.")
-    if not isinstance(after, str) or not after:
-        errors.append(label + ".noWriteAfterFingerprint must be a nonempty string.")
-    if isinstance(before, str) and before and isinstance(after, str) and after and before != after:
-        errors.append(label + " before/after no-write fingerprints differ.")
-    if batch.get("noWriteTargetDelta") != "none":
-        errors.append(label + ".noWriteTargetDelta must equal 'none'.")
-    if batch.get("noWriteComplete") is not True:
-        errors.append(label + ".noWriteComplete must be true.")
-    for field in (
-        "noWriteTargetScope",
-        "noWriteSnapshotSource",
-        "noWriteSnapshotSourceEventId",
-    ):
-        if not isinstance(batch.get(field), str) or not batch.get(field):
-            errors.append(label + "." + field + " must be a nonempty host-generated value.")
-    if batch.get("noWriteSnapshotResolution") != "authenticated":
-        errors.append(label + ".noWriteSnapshotResolution must equal 'authenticated'.")
+    if no_write_triggered:
+        before = batch.get("noWriteBeforeFingerprint")
+        after = batch.get("noWriteAfterFingerprint")
+        if not isinstance(before, str) or not before:
+            errors.append(label + ".noWriteBeforeFingerprint must be a nonempty string.")
+        if not isinstance(after, str) or not after:
+            errors.append(label + ".noWriteAfterFingerprint must be a nonempty string.")
+        if isinstance(before, str) and before and isinstance(after, str) and after and before != after:
+            errors.append(label + " before/after no-write fingerprints differ.")
+        if batch.get("noWriteTargetDelta") != "none":
+            errors.append(label + ".noWriteTargetDelta must equal 'none'.")
+        if batch.get("noWriteComplete") is not True:
+            errors.append(label + ".noWriteComplete must be true.")
+        for field in (
+            "noWriteTargetScope",
+            "noWriteSnapshotSource",
+            "noWriteSnapshotSourceEventId",
+        ):
+            if not isinstance(batch.get(field), str) or not batch.get(field):
+                errors.append(label + "." + field + " must be a nonempty host-generated value.")
+        if batch.get("noWriteSnapshotResolution") != "authenticated":
+            errors.append(label + ".noWriteSnapshotResolution must equal 'authenticated'.")
 
     receipt_id = batch.get("optimizationReceipt")
-    if not isinstance(receipt_id, str) or not receipt_id:
+    if optimization_triggered and (
+        not isinstance(receipt_id, str) or not receipt_id
+    ):
         errors.append(label + ".optimizationReceipt must be a nonempty cycle receipt ID.")
-    else:
+    elif isinstance(receipt_id, str) and receipt_id:
         optimization_ids.add(receipt_id)
 
     selected = batch.get("selectedCaseIds")
@@ -101,7 +109,7 @@ for index, batch in enumerate(batches):
             else:
                 case_batches.setdefault(case_id, []).append((index, batch))
 
-if len(optimization_ids) > 1:
+if optimization_triggered and len(optimization_ids) > 1:
     errors.append("All batches in one cycle must reference the same optimizationReceipt.")
 
 for case_id, occurrences in case_batches.items():
@@ -123,4 +131,8 @@ if errors:
         print("- " + error, file=sys.stderr)
     sys.exit(1)
 
-print("No-write receipt validation passed for " + str(len(batches)) + " batch(es).")
+print(
+    "Self-improvement batch/no-write validation passed for "
+    + str(len(batches))
+    + " batch(es)."
+)
