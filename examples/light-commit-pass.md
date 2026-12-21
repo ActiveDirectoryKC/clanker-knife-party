@@ -5,8 +5,28 @@ Fictitious example only.
 ```json
 {
   "skillVersion": "0.5.4",
+  "versionProvenance": {
+    "requestedVersion": "0.5.4",
+    "observedSkillVersion": "0.5.4",
+    "packageContentHash": "b1cc4cbf65a7f357083ba31305907149eefdb15a7f73cfc17f103ef5bd115c58",
+    "availability": {
+      "requested": true,
+      "observed": true,
+      "packageContent": true
+    },
+    "classification": "CERTIFIED",
+    "limitation": null
+  },
   "reviewMode": "light-commit",
   "receipt": {
+    "versionProvenance": {
+      "requestedVersion": "0.5.4",
+      "observedSkillVersion": "0.5.4",
+      "packageContentHash": "b1cc4cbf65a7f357083ba31305907149eefdb15a7f73cfc17f103ef5bd115c58",
+      "availability": {"requested": true, "observed": true, "packageContent": true},
+      "classification": "CERTIFIED",
+      "limitation": null
+    },
     "requestId": "ckp-example-001",
     "assignmentId": null,
     "sessionId": "ephemeral-debater-001",
@@ -38,6 +58,14 @@ Fictitious example only.
     "expectedOutcomeVocabulary": ["PASS", "BLOCK", "REVISIONS"]
   },
   "packet": {
+    "versionProvenance": {
+      "requestedVersion": "0.5.4",
+      "observedSkillVersion": "0.5.4",
+      "packageContentHash": "b1cc4cbf65a7f357083ba31305907149eefdb15a7f73cfc17f103ef5bd115c58",
+      "availability": {"requested": true, "observed": true, "packageContent": true},
+      "classification": "CERTIFIED",
+      "limitation": null
+    },
     "packetId": "packet-example-001",
     "evidenceHash": "16d4feb73e523824c676d7d62ad7c7807bef564458dacb682355b635ddb80a1d",
     "evidenceManifest": {
@@ -60,9 +88,9 @@ Fictitious example only.
       "modelFiles": [
         {
           "path": "SKILL.md",
-          "contentHash": "54f732b22da5c7fda9a45acee1f51430703e512e0248b86c93f28615480e10c5",
-          "bytes": 15865,
-          "lines": 267
+          "contentHash": "a08dd89075d43ddcdf75d5630e000c24b7504423be78f06518392bcda2cbaf65",
+          "bytes": 16705,
+          "lines": 284
         },
         {
           "path": "reference/DEBATER.md",
@@ -102,8 +130,8 @@ Fictitious example only.
         }
       ],
       "reviewedRevision": "example-pending-tree",
-      "modelBytes": 20801,
-      "modelLines": 393
+      "modelBytes": 21641,
+      "modelLines": 410
     },
     "decision": "Add bounded input validation.",
     "proposal": "Reuse the existing validation framework.",

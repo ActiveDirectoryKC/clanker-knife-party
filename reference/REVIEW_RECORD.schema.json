@@ -4,6 +4,7 @@
   "type": "object",
   "required": [
     "skillVersion",
+    "versionProvenance",
     "reviewMode",
     "receipt",
     "packet",
@@ -17,6 +18,7 @@
   ],
   "properties": {
     "skillVersion": { "const": "0.5.4" },
+    "versionProvenance": { "$ref": "#/$defs/versionProvenance" },
     "reviewMode": {
       "type": "string",
       "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker", "self-improvement-test"]
@@ -41,6 +43,7 @@
         "packetId",
         "evidenceHash",
         "evidenceManifest",
+        "versionProvenance",
         "packetTier",
         "decision",
         "proposal",
@@ -68,6 +71,7 @@
         "packetId": { "type": "string", "minLength": 1 },
         "evidenceHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "evidenceManifest": { "$ref": "#/$defs/evidenceManifest" },
+        "versionProvenance": { "$ref": "#/$defs/versionProvenance" },
         "packetTier": {
           "type": "string",
           "enum": ["compact-light", "complete-full", "self-improvement"]
@@ -1273,6 +1277,7 @@
         "receiptHash",
         "packetId",
         "packetHash",
+        "versionProvenance",
         "round",
         "compatibilityFingerprint",
         "nextAction",
@@ -1298,6 +1303,7 @@
         "receiptHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "packetId": { "type": "string", "minLength": 1 },
         "packetHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "versionProvenance": { "$ref": "#/$defs/versionProvenance" },
         "round": { "type": "integer", "minimum": 0 },
         "compatibilityFingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "nextAction": { "type": "string", "minLength": 1 },
@@ -1543,6 +1549,59 @@
         "timestamp": { "type": "string", "format": "date-time" }
       },
       "additionalProperties": false
+    },
+    "versionProvenance": {
+      "type": "object",
+      "required": [
+        "requestedVersion",
+        "observedSkillVersion",
+        "packageContentHash",
+        "availability",
+        "classification"
+      ],
+      "properties": {
+        "requestedVersion": { "type": ["string", "null"], "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "observedSkillVersion": { "type": ["string", "null"], "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "packageContentHash": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "availability": {
+          "type": "object",
+          "required": ["requested", "observed", "packageContent"],
+          "properties": {
+            "requested": { "type": "boolean" },
+            "observed": { "type": "boolean" },
+            "packageContent": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "classification": {
+          "type": "string",
+          "enum": ["CERTIFIED", "HARNESS_LIMITATION"]
+        },
+        "limitation": { "type": ["string", "null"], "minLength": 1 }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "availability": { "properties": { "requested": { "const": true } }, "required": ["requested"] } } },
+          "then": { "properties": { "requestedVersion": { "type": "string" } }, "required": ["requestedVersion"] }
+        },
+        {
+          "if": { "properties": { "availability": { "properties": { "observed": { "const": true } }, "required": ["observed"] } } },
+          "then": { "properties": { "observedSkillVersion": { "type": "string" } }, "required": ["observedSkillVersion"] }
+        },
+        {
+          "if": { "properties": { "availability": { "properties": { "packageContent": { "const": true } }, "required": ["packageContent"] } } },
+          "then": { "properties": { "packageContentHash": { "type": "string" } }, "required": ["packageContentHash"] }
+        },
+        {
+          "if": { "properties": { "availability": { "properties": { "observed": { "const": false } } } } },
+          "then": { "properties": { "observedSkillVersion": { "type": "null" }, "classification": { "const": "HARNESS_LIMITATION" } }, "required": ["limitation"] }
+        },
+        {
+          "if": { "properties": { "availability": { "properties": { "packageContent": { "const": false } } } } },
+          "then": { "properties": { "packageContentHash": { "type": "null" }, "classification": { "const": "HARNESS_LIMITATION" } }, "required": ["limitation"] }
+        }
+      ]
     },
     "usageTelemetry": {
       "type": "object",
@@ -2327,6 +2386,7 @@
         "catalogRevision",
         "catalogSha256",
         "runtimeAvailability",
+        "versionProvenance",
         "personality",
         "independentLightReviewRequired",
         "project",
@@ -2348,6 +2408,7 @@
         "catalogRevision": { "type": "string", "minLength": 1 },
         "catalogSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
         "runtimeAvailability": { "$ref": "#/$defs/runtimeAvailability" },
+        "versionProvenance": { "$ref": "#/$defs/versionProvenance" },
         "personality": {
           "type": "string",
           "enum": ["none", "fuckoff", "sycophant", "chaotic", "gatekeeper"]

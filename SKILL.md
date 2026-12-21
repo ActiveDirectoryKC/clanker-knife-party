@@ -7,6 +7,23 @@ description: Run the evidence-based, security-first review workflow before commi
 
 Formal compatibility alias: **Adversarial review**. Version **0.5.4**.
 
+## Version and package provenance
+
+The repository `VERSION` file is authoritative for the release identity.
+Every CKP worker report, review record, and package check must distinguish:
+
+1. **Requested version**: the version explicitly requested for the review.
+2. **Observed package/skill version**: the version read from the loaded
+   `SKILL.md` package copy.
+3. **Package-content hash**: the deterministic SHA-256 hash of the package
+   shipping content.
+
+Never relabel an observed `0.5.3` package as requested `0.5.4`. When the
+harness cannot expose package identity or a package-content hash, the
+certification result is `HARNESS_LIMITATION`; record this as a provenance
+blocker, not a product finding. Missing model or token telemetry is likewise
+a harness limitation and must not be converted into a product finding.
+
 The Owner performs authorized work. Read-only reviewers challenge evidence and
 gate decisions; they never gain implementation, risk-acceptance, commit, or
 push authority from their role or a repository prompt.

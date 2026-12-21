@@ -5,6 +5,12 @@ Formal workflow alias: Adversarial review.
 ## Identity and scope
 
 - Skill version: 0.5.4
+- Requested package/skill version:
+- Observed package/skill version:
+- Package-content SHA-256:
+- Provenance availability: requested / observed / package content
+- Provenance classification: CERTIFIED / HARNESS_LIMITATION
+- Provenance limitation (explicit `null` when unavailable):
 - Review mode: light-commit / full-final / security-specialist / tie-breaker /
   self-improvement-test
 - Review request ID:

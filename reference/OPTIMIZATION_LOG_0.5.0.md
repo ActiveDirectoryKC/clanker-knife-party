@@ -75,13 +75,14 @@ optimization evidence.
 
 | Fixed packet | Previous `0.5.3` B/lines | Corrected current B/lines |
 |---|---:|---:|
-| `light-commit` (`SKILL.md`, `DEBATER.md`) | 24,176 / 457 | 20,801 / 393 |
-| `full-final` (`SKILL.md`, `DEBATER.md`, `RECORDS.md`) | 37,670 / 676 | 36,698 / 646 |
-| `self-improvement` core (`SKILL.md`, `SELF_IMPROVEMENT_TEST.md`) | 29,964 / 540 | 19,861 / 353 |
-| `final-gate` (`SKILL.md`, `FINAL_GATE.md`, `TIEBREAKER.md`, `RECORDS.md`) | 40,453 / 707 | 45,803 / 792 |
+| `light-commit` (`SKILL.md`, `DEBATER.md`) | 24,176 / 457 | 21,641 / 410 |
+| `full-final` (`SKILL.md`, `DEBATER.md`, `RECORDS.md`) | 37,670 / 676 | 37,538 / 663 |
+| `self-improvement` core (`SKILL.md`, `SELF_IMPROVEMENT_TEST.md`) | 29,964 / 540 | 20,701 / 370 |
+| `final-gate` (`SKILL.md`, `FINAL_GATE.md`, `TIEBREAKER.md`, `RECORDS.md`) | 40,453 / 707 | 46,643 / 809 |
 
-`SKILL.md` is 15,865 bytes / 267 lines, below the 500-line limit. The current
-light-commit bytes/4 estimate is **5,201**, explicitly an estimate rather than
+`SKILL.md` is 16,705 bytes / 284 lines, below the 500-line limit. The current
+light-commit packet is 21,641 bytes / 410 lines. The current
+light-commit bytes/4 estimate is **5,410**, explicitly an estimate rather than
 token telemetry. The schema and validators are validation-only; self-improvement
 leaves load only for their named trigger and are excluded from the ordinary
 packet totals. Final-gate grew because the canonical records/validator-manifest
@@ -97,3 +98,22 @@ portable core configures only capability tiers. This adds runtime-catalog and
 exact-resolution wording to fixed light/full packets but avoids provider
 proliferation in the public primary contract. No fixed cap, unattended
 behavior, broad parallel dispatch, or provider substitution was added.
+
+## 0.5.4 version-provenance follow-up
+
+The 0.5.4 provenance fix adds a one-source `VERSION` file and a dependency-free
+Python validator.
+
+| Record | Value |
+|---|---:|
+| Current `SKILL.md` | 16,705 B / 284 lines |
+| New `VERSION` | 7 B / 1 line |
+| Added provenance validator | 6,578 B / 169 lines |
+| Added provenance test | 466 B / 18 lines |
+| Added testing outcomes document | 1,611 B / 33 lines |
+| Duplicate version fields | 17 literals across the representative 10-file check; validated against `VERSION` |
+
+The 0.5.4 shipping tree was preserved under the ignored `archive/0.5.4/`
+snapshot. The snapshot has a source-equivalence manifest and SHA-256 package
+checks. Final size records and command results are added by the focused
+validation run and must not use estimated telemetry as measured token usage.

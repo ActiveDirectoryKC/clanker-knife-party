@@ -79,6 +79,8 @@ example_text = (root / "examples" / "light-commit-pass.md").read_text(encoding="
 example_json = example_text.split("```json\n", 1)[1].split("\n```", 1)[0]
 example = json.loads(example_json)
 assert example["skillVersion"] == "0.5.4"
+assert example["versionProvenance"]["requestedVersion"] == "0.5.4"
+assert example["versionProvenance"]["observedSkillVersion"] == "0.5.4"
 assert example["packet"]["workerPersonalities"]["debater"] == "none"
 assert example["receipt"]["personality"] == "none"
 assert example["receipt"]["independentLightReviewRequired"] is False

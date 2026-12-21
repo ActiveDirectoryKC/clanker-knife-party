@@ -8,6 +8,11 @@ authority.
 
 Version: **0.5.4**
 
+The repository `VERSION` file is the authoritative release identity. Workers
+and review records must report the requested version, observed package/skill
+version, and package-content hash separately. Missing package or telemetry
+evidence is `HARNESS_LIMITATION`, not a product finding.
+
 ## How it works
 
 Every review uses a correlated request, immutable scope fingerprint, bounded

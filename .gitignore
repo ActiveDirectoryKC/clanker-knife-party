@@ -14,6 +14,7 @@
 !/tests/ballot-attribution-contract.test.py
 !/tests/ballot-attribution-contract.test.py
 !/tests/packet-contract.test.py
+!/tests/version-provenance.test.py
 
 /.DS_Store
 /Desktop.ini

@@ -24,6 +24,18 @@ runtime_availability = {
     "evidenceReference": "runtime-status-001",
     "hostAuthenticated": True,
 }
+version_provenance = {
+    "requestedVersion": "0.5.4",
+    "observedSkillVersion": "0.5.4",
+    "packageContentHash": "b1cc4cbf65a7f357083ba31305907149eefdb15a7f73cfc17f103ef5bd115c58",
+    "availability": {
+        "requested": True,
+        "observed": True,
+        "packageContent": True,
+    },
+    "classification": "CERTIFIED",
+    "limitation": None,
+}
 schema = json.loads(
     (root / "reference" / "REVIEW_RECORD.schema.json").read_text(encoding="utf-8")
 )
@@ -58,6 +70,7 @@ evidence_hash = hashlib.sha256(
 base_packet = {
     "packetId": "packet-001",
     "evidenceHash": evidence_hash,
+    "versionProvenance": copy.deepcopy(version_provenance),
     "evidenceManifest": {
         "scopeFingerprint": scope_fingerprint,
         "aggregateHash": evidence_hash,
