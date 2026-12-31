@@ -86,14 +86,19 @@ assert example["receipt"]["personality"] == "none"
 assert example["receipt"]["independentLightReviewRequired"] is False
 assert example["participants"]["owner"]["modelTier"] == "baseline-efficient"
 assert example["participants"]["owner"]["provider"] == "github-copilot"
-assert example["receipt"]["model"] == example["participants"]["owner"]["model"]
+assert example["participants"]["owner"]["model"] == "mai-code-2"
+assert example["participants"]["owner"]["effort"] == "medium"
+assert example["receipt"]["model"] == "mai-code-2-flash"
+assert example["receipt"]["modelTier"] == "subagent-efficient"
 assert example["ownerDelivery"]["workerCandidates"][0]["effortSize"] == "low"
 
-assert "owner_tier: baseline-efficient" in config_doc and "owner_effort: low" in config_doc
+assert "owner_tier: baseline-efficient" in config_doc and "owner_effort: medium" in config_doc
+assert "subagent_tier: subagent-efficient" in config_doc
+assert "subagent_effort: low" in config_doc
 assert "`fuckoff` and `sycophant`" in personality_doc
 assert "select the `creative` tier" in personality_doc
 assert "`creative-strong`" in personality_doc and "explicit current-session human selection" in personality_doc
-assert "inherit the resolved Owner `baseline-efficient`" in personality_doc
+assert "use the resolved\n`subagent-efficient`" in personality_doc
 assert "provider/model ID" in skill_doc
 assert all(
     provider_id not in skill_doc
@@ -101,6 +106,8 @@ assert all(
 )
 assert set(model_catalog["tiers"]) == {
     "baseline-efficient",
+    "subagent-efficient",
+    "adjudicator-challenger",
     "creative",
     "creative-strong",
 }
@@ -109,6 +116,20 @@ assert "available" not in model_catalog["providers"][0]
 assert {
     entry["tier"] for entry in model_catalog["providers"][0]["models"]
 } == set(model_catalog["tiers"])
+provider_models = {
+    provider["provider"]: {
+        (entry["tier"], entry["effort"]): entry["model"]
+        for entry in provider["models"]
+    }
+    for provider in model_catalog["providers"]
+}
+assert provider_models["github-copilot"][("baseline-efficient", "medium")] == "mai-code-2"
+assert provider_models["github-copilot"][("subagent-efficient", "low")] == "mai-code-2-flash"
+assert provider_models["github-copilot"][("adjudicator-challenger", "medium")] == "claude-sonnet-5.5"
+assert provider_models["anthropic"][("baseline-efficient", "medium")] == "claude-sonnet-5.5"
+assert provider_models["anthropic"][("subagent-efficient", "low")] == "claude-haiku-5.5"
+assert provider_models["openai"][("baseline-efficient", "medium")] == "gpt-5.3-codex"
+assert provider_models["openai"][("subagent-efficient", "low")] == "gpt-5.3-codex"
 assert config_schema["properties"]["review"]["properties"]["polling_seconds"]["maxItems"] >= 9
 assert "[5, 5, 10, 10, 10, 30, 30, 30, 50]" in config_doc
 assert "5, 5, 10,\n10, 10, 30, 30, 30, and 50 seconds" in lifecycle_doc

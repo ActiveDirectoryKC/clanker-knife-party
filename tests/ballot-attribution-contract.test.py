@@ -41,11 +41,11 @@ complete_row = {
     "sessionId": "session-001",
     "personality": "baseline",
     "provider": "github-copilot",
-    "modelTier": "baseline-efficient",
+    "modelTier": "subagent-efficient",
     "model": "exact-owner-model",
     "effort": "low",
     "catalogPath": "reference/MODEL_CATALOG.json",
-    "catalogRevision": "portable-tier-catalog-1",
+    "catalogRevision": "portable-tier-catalog-3",
     "catalogSha256": "0" * 64,
     "runtimeAvailability": {
         "available": True,

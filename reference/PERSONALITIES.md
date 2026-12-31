@@ -29,10 +29,10 @@ every packet, manifest, receipt, and review record.
   acceptance criteria. Broader caution alone never creates a blocker.
 
 `fuckoff` and `sycophant` select the `creative` tier; `creative-strong` is an
-alternative only with an explicit current-session human selection. Baseline,
-`chaotic`, and `gatekeeper` inherit the resolved Owner `baseline-efficient`
-provider/model and effort. The active catalog resolves exact provider/model
-IDs; never infer or substitute them from the personality name.
+alternative only with an explicit current-session human selection. Baseline, `chaotic`, and `gatekeeper` use the resolved
+`subagent-efficient` provider/model and low effort. The active catalog resolves
+exact provider/model IDs; never infer or substitute them from the personality
+name.
 All overlays preserve context/output sizing inheritance, human input
 and output correlation, read-only authority, blocker thresholds, Critical/High
 policy, terminal delivery classifications, self-improvement rules, and

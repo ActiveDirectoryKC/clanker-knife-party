@@ -1743,7 +1743,7 @@
         "effortSize": { "type": ["string", "null"], "maxLength": 200 },
         "modelSource": {
           "type": "string",
-          "enum": ["inherit-current-session", "explicit-human-override"]
+          "enum": ["catalog-default", "explicit-human-override"]
         },
         "contextSizing": { "const": "inherit-current-session" },
         "outputSizing": { "const": "inherit-current-session" },
@@ -2317,13 +2317,12 @@
           "type": "string",
           "enum": [
             "catalog-default",
-            "owner-baseline-inheritance",
             "explicit-human-override"
           ]
         },
         "modelSource": {
           "type": "string",
-          "enum": ["inherit-current-session", "explicit-human-override"]
+          "enum": ["catalog-default", "explicit-human-override"]
         },
         "contextSizing": {
           "const": "inherit-current-session"
@@ -2345,7 +2344,7 @@
     },
     "modelTier": {
       "type": "string",
-      "enum": ["baseline-efficient", "creative", "creative-strong"]
+      "enum": ["baseline-efficient", "subagent-efficient", "adjudicator-challenger", "creative", "creative-strong"]
     },
     "runtimeAvailability": {
       "type": "object",

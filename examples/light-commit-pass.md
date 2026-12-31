@@ -8,7 +8,7 @@ Fictitious example only.
   "versionProvenance": {
     "requestedVersion": "0.5.4",
     "observedSkillVersion": "0.5.4",
-    "packageContentHash": "b1cc4cbf65a7f357083ba31305907149eefdb15a7f73cfc17f103ef5bd115c58",
+    "packageContentHash": "e55d397526d30db11e38ab4a5f5a3f4c08399cac844877e99f9fa8ca0997451d",
     "availability": {
       "requested": true,
       "observed": true,
@@ -22,7 +22,7 @@ Fictitious example only.
     "versionProvenance": {
       "requestedVersion": "0.5.4",
       "observedSkillVersion": "0.5.4",
-      "packageContentHash": "b1cc4cbf65a7f357083ba31305907149eefdb15a7f73cfc17f103ef5bd115c58",
+      "packageContentHash": "e55d397526d30db11e38ab4a5f5a3f4c08399cac844877e99f9fa8ca0997451d",
       "availability": {"requested": true, "observed": true, "packageContent": true},
       "classification": "CERTIFIED",
       "limitation": null
@@ -32,12 +32,12 @@ Fictitious example only.
     "sessionId": "ephemeral-debater-001",
     "workerRole": "Debater",
     "provider": "github-copilot",
-    "modelTier": "baseline-efficient",
+    "modelTier": "subagent-efficient",
     "model": "mai-code-2-flash",
     "effort": "low",
     "catalogPath": "reference/MODEL_CATALOG.json",
-    "catalogRevision": "portable-tier-catalog-1",
-    "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe",
+    "catalogRevision": "portable-tier-catalog-3",
+    "catalogSha256": "d82ec0bb989efb26b46056382d60b4f0bfb5911228063bd76868068fccca80fd",
     "runtimeAvailability": {
       "available": true,
       "provider": "github-copilot",
@@ -61,7 +61,7 @@ Fictitious example only.
     "versionProvenance": {
       "requestedVersion": "0.5.4",
       "observedSkillVersion": "0.5.4",
-      "packageContentHash": "b1cc4cbf65a7f357083ba31305907149eefdb15a7f73cfc17f103ef5bd115c58",
+      "packageContentHash": "e55d397526d30db11e38ab4a5f5a3f4c08399cac844877e99f9fa8ca0997451d",
       "availability": {"requested": true, "observed": true, "packageContent": true},
       "classification": "CERTIFIED",
       "limitation": null
@@ -88,9 +88,9 @@ Fictitious example only.
       "modelFiles": [
         {
           "path": "SKILL.md",
-          "contentHash": "ab41841bd02b0e867a50babdba2ff827239366bfef2508a27bc5627d87ca1b21",
-          "bytes": 9068,
-          "lines": 189
+          "contentHash": "82d2d50964d37ff99111c444115f5de9a9c5b6a359f8c4710cdb5a510928f59c",
+          "bytes": 9750,
+          "lines": 201
         },
         {
           "path": "reference/DEBATER.md",
@@ -130,8 +130,8 @@ Fictitious example only.
         }
       ],
       "reviewedRevision": "example-pending-tree",
-      "modelBytes": 14004,
-      "modelLines": 315
+      "modelBytes": 14686,
+      "modelLines": 327
     },
     "decision": "Add bounded input validation.",
     "proposal": "Reuse the existing validation framework.",
@@ -167,13 +167,13 @@ Fictitious example only.
     "personalitySource": "baseline-omitted",
     "modelConfiguration": {
       "ownerSessionId": "owner-001",
-      "requestedTier": "baseline-efficient",
+      "requestedTier": "subagent-efficient",
       "resolvedProvider": "github-copilot",
       "resolvedModel": "mai-code-2-flash",
       "resolvedEffort": "low",
       "catalogPath": "reference/MODEL_CATALOG.json",
-      "catalogRevision": "portable-tier-catalog-1",
-      "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe",
+      "catalogRevision": "portable-tier-catalog-3",
+      "catalogSha256": "d82ec0bb989efb26b46056382d60b4f0bfb5911228063bd76868068fccca80fd",
       "runtimeAvailability": {
         "available": true,
         "provider": "github-copilot",
@@ -184,8 +184,8 @@ Fictitious example only.
         "evidenceReference": "runtime-status-example-001",
         "hostAuthenticated": true
       },
-      "resolutionSource": "owner-baseline-inheritance",
-      "modelSource": "inherit-current-session",
+      "resolutionSource": "catalog-default",
+      "modelSource": "catalog-default",
       "contextSizing": "inherit-current-session",
       "outputSizing": "inherit-current-session",
       "overrideReason": null
@@ -210,8 +210,8 @@ Fictitious example only.
     "securityClassification": "none"
   },
   "participants": {
-    "owner": { "identity": "Owner", "session": "owner-001", "modelTier": "baseline-efficient", "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "catalogPath": "reference/MODEL_CATALOG.json", "catalogRevision": "portable-tier-catalog-1", "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe", "runtimeAvailability": { "available": true, "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "source": "copilot-runtime-model-status", "observedAt": "2026-11-21T00:00:00Z", "evidenceReference": "runtime-status-example-001", "hostAuthenticated": true }, "personality": "none" },
-    "debater": { "identity": "Debater", "session": "ephemeral-debater-001", "modelTier": "baseline-efficient", "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "catalogPath": "reference/MODEL_CATALOG.json", "catalogRevision": "portable-tier-catalog-1", "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe", "runtimeAvailability": { "available": true, "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "source": "copilot-runtime-model-status", "observedAt": "2026-11-21T00:00:00Z", "evidenceReference": "runtime-status-example-001", "hostAuthenticated": true }, "personality": "none" }
+    "owner": { "identity": "Owner", "session": "owner-001", "modelTier": "baseline-efficient", "provider": "github-copilot", "model": "mai-code-2", "effort": "medium", "catalogPath": "reference/MODEL_CATALOG.json", "catalogRevision": "portable-tier-catalog-3", "catalogSha256": "d82ec0bb989efb26b46056382d60b4f0bfb5911228063bd76868068fccca80fd", "runtimeAvailability": { "available": true, "provider": "github-copilot", "model": "mai-code-2", "effort": "medium", "source": "copilot-runtime-model-status", "observedAt": "2026-11-21T00:00:00Z", "evidenceReference": "owner-runtime-status-example-001", "hostAuthenticated": true }, "personality": "none" },
+    "debater": { "identity": "Debater", "session": "ephemeral-debater-001", "modelTier": "subagent-efficient", "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "catalogPath": "reference/MODEL_CATALOG.json", "catalogRevision": "portable-tier-catalog-3", "catalogSha256": "d82ec0bb989efb26b46056382d60b4f0bfb5911228063bd76868068fccca80fd", "runtimeAvailability": { "available": true, "provider": "github-copilot", "model": "mai-code-2-flash", "effort": "low", "source": "copilot-runtime-model-status", "observedAt": "2026-11-21T00:00:00Z", "evidenceReference": "runtime-status-example-001", "hostAuthenticated": true }, "personality": "none" }
   },
   "ownerDelivery": {
     "classification": "DESIRED_INFORMATION_ACQUIRED",
@@ -246,12 +246,12 @@ Fictitious example only.
         "sessionId": "ephemeral-debater-001",
         "personality": "baseline",
         "provider": "github-copilot",
-        "modelTier": "baseline-efficient",
+        "modelTier": "subagent-efficient",
         "model": "mai-code-2-flash",
         "effort": "low",
         "catalogPath": "reference/MODEL_CATALOG.json",
-        "catalogRevision": "portable-tier-catalog-1",
-        "catalogSha256": "76485dcae59b86f29f21e4b747469999ea70f03579707079e2ad1ebf6c4fc1fe",
+        "catalogRevision": "portable-tier-catalog-3",
+        "catalogSha256": "d82ec0bb989efb26b46056382d60b4f0bfb5911228063bd76868068fccca80fd",
         "runtimeAvailability": {
           "available": true,
           "provider": "github-copilot",
