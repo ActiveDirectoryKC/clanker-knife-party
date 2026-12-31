@@ -88,9 +88,9 @@ Fictitious example only.
       "modelFiles": [
         {
           "path": "SKILL.md",
-          "contentHash": "a08dd89075d43ddcdf75d5630e000c24b7504423be78f06518392bcda2cbaf65",
-          "bytes": 16705,
-          "lines": 284
+          "contentHash": "ab41841bd02b0e867a50babdba2ff827239366bfef2508a27bc5627d87ca1b21",
+          "bytes": 9068,
+          "lines": 189
         },
         {
           "path": "reference/DEBATER.md",
@@ -130,8 +130,8 @@ Fictitious example only.
         }
       ],
       "reviewedRevision": "example-pending-tree",
-      "modelBytes": 21641,
-      "modelLines": 410
+      "modelBytes": 14004,
+      "modelLines": 315
     },
     "decision": "Add bounded input validation.",
     "proposal": "Reuse the existing validation framework.",

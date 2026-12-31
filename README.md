@@ -1,152 +1,142 @@
 # Clanker Knife Party
 
-Clanker Knife Party is an evidence-based review workflow for software and
-infrastructure work. The Owner performs authorized work; read-only Debater,
-Tie-Breaker, Helper, and optional security roles challenge, collect evidence,
-and gate decisions without silently taking implementation or publication
-authority.
+Clanker Knife Party is an evidence-based, security-first review workflow for
+software and infrastructure changes. It is also known as **Adversarial
+review**.
+
+An Owner performs authorized project work. Debater, Tie-Breaker, Helper, and
+Security Specialist roles provide bounded, read-only review support. Worker
+results inform decisions; they do not grant implementation, security-risk,
+commit, push, or publication authority.
 
 Version: **0.5.4**
 
-The repository `VERSION` file is the authoritative release identity. Workers
-and review records must report the requested version, observed package/skill
-version, and package-content hash separately. Missing package or telemetry
-evidence is `HARNESS_LIMITATION`, not a product finding.
+## When to use it
 
-## How it works
+Use it when a change needs explicit evidence, independent challenge, and
+correlated review outcomes. The workflow is strongest for:
 
-Every review uses a correlated request, immutable scope fingerprint, bounded
-evidence packet, recorded model policy, and explicit outcome
-vocabulary. Worker `PASS`, `BLOCK`, or `REVISIONS` results are evidence. The
-Owner then selects exactly one delivery outcome:
+- commits and multi-file changes;
+- security-sensitive boundaries;
+- feature completion and final gates;
+- release or governance decisions;
+- unresolved findings that need formal disposition.
 
-- `ACTIONABLE_SUGGESTIONS`
-- `HUMAN_ADJUDICATION_REQUIRED`
-- `AUTHORIZATION_TO_UPDATE_REQUESTED`
-- `DESIRED_INFORMATION_ACQUIRED`
-
-Critical/High security findings, receipt correlation, read-only behavior,
-commit/push authority, and human decisions remain separate gates.
-
-For iterative work, [`reference/DEBATE_CONTINUATION.md`](reference/DEBATE_CONTINUATION.md)
-defines checkpointing, bounded receipt recovery, and explicit pending or
-blocked states. Autonomous continuation depends on the host providing a
-durable checkpoint and a supported coordinator wakeup.
-
-## Optional review personalities
-
-Version 0.5.4 retains the opt-in Debater personality feature from 0.4.1 and
-requires exact artifact and result handoffs before completion.
-Choose `fuckoff`, `sycophant`, `chaotic`, or `gatekeeper` explicitly for the
-Debater through `review.worker_personalities.debater`. The omitted/null setting
-uses the ordinary baseline reviewer.
-
-Owner and Tie-Breaker never receive a personality. Personality selection
-cannot change authority, gates, evidence thresholds, or commit/push approval.
-
-A future public worker/council feature would include public reviewer/council
-behavior only. It would not include implementation-development helpers,
-private test workers, optimization workers, or development receipts.
-
-A personality changes tone and exploratory strategy and, for `fuckoff` and
-`sycophant`, selects the creative-model default. It cannot alter
-authority, evidence thresholds, read-only rules, context/output sizing,
-terminal outcomes, severity policy, or commit/push authorization. `chaotic`
-requires a separate independent baseline Debater review over the same immutable
-scope. See [`reference/PERSONALITIES.md`](reference/PERSONALITIES.md).
-
-The portable Owner default is the `baseline-efficient` tier. Neutral roles
-inherit its runtime resolution; `fuckoff` and `sycophant` use the `creative`
-tier. Exact provider/model IDs come only from the explicit runtime catalog and
-are recorded after resolution, never used as portable defaults.
+It is not a substitute for tests, a security audit, code ownership, or human
+authorization.
 
 ## Quick start
 
-1. Name the feature, scope, acceptance invariants, and review depth.
-2. Invoke `clanker-knife-party` with the relevant packet and evidence.
-3. Disposition findings and resolve any required human decisions.
-4. Commit or push only after separate current-session authorization.
+1. Define the human-selected feature, exact scope, and acceptance invariants.
+2. Choose a review mode: `light-commit`, `full-final`, or a triggered mode such
+   as `security-specialist`, `tie-breaker`, or `self-improvement-test`.
+   Prepare `final-gate` separately for feature-version push readiness.
+3. Provide the relevant evidence and immutable scope fingerprint.
+4. Disposition every finding and complete the required record.
+5. Obtain separate current-session authorization before commit or push.
 
-See [`SKILL.md`](SKILL.md) for the workflow contract and
-[`examples/`](examples/) for compact worked records.
+Start with [`SKILL.md`](SKILL.md). Mode-specific references are listed there
+and should be loaded only when triggered.
 
-## Self-improvement tests
+## Review modes and final-gate preparation
 
-Version 0.5.0 adds progressive disclosure for ordinary review modes, explicit
-context-cost measurements, and stronger trust-boundary and no-write checks.
-The optional `self-improvement-test` mode accepts explicit test cases,
-analyzes them read-only, records canonical batch receipts and reproducibility
-history, deduplicates skill recommendations, and requests authorization before
-changing the skill.
+`light-commit` and `full-final` are the primary review modes for routine or
+major changes. The canonical review modes also include
+`security-specialist`, `tie-breaker`, and `self-improvement-test`.
 
-Each cycle selects 3-5 cases per batch from a persisted seeded plan, runs one
-consolidated optimization pass after the final batch, verifies the target
-before/after with a deterministic no-write check, and preserves correlation,
-security, and authority gates. A missing test inventory is an evidence gap, not
-a successful run.
-See [`reference/SELF_IMPROVEMENT_TEST.md`](reference/SELF_IMPROVEMENT_TEST.md).
+`final-gate` is not a `reviewMode` value. It is a required gating disposition
+and preparation stage before a feature-version push. A final gate uses the
+`full-final` review machinery plus the final-gate references and still requires
+separate commit and push authorization.
 
-The 0.5.x low-context contract selects one packet tier and lazy-loads only
-triggered leaves. Unchanged evidence is reused by packet/evidence hash, and
-same-assignment resume cannot recompute or replace work. Triggered unavailable
-fields use explicit `null` and availability metadata; no role-specific token
-or output cap is imposed.
+A worker `PASS`, `BLOCK`, or `REVISIONS` outcome is evidence, not final Owner
+delivery or authorization.
 
-## Testing and evidence
+## Safety model
 
-The repository uses read-only controls and fixtures for seeded correctness
-defects, prompt-injection resistance, role/authority boundaries, security
-scope, specification and Active Directory reviews, PowerShell behavior, and
-Python behavior. These tests provide evidence, not exhaustive validation.
-Version 0.5.4 retains the deterministic artifact-handoff validator and C1-C4
-coverage for exact artifact identity, verification, blockers, and publish
-failures. Run `python -B tests/artifact-handoff-contract.test.py` and validate
-completed records with `python -B reference/validate_artifact_handoff.py
-<record.json>`.
-Ballot/result rows also identify worker role, worker/session, normalized
-personality, model, and exposed effort/size; check this contract with
-`python -B tests/ballot-attribution-contract.test.py`.
+- Debater, Tie-Breaker, Helper, and Security Specialist are read-only.
+- Implementation authority is separate from development helpers and never
+  grants commit, push, or publication authority.
+- Critical and High findings block until fixed or independently disposed by
+  the required human authority.
+- Implementation approval never authorizes a commit or push.
+- Commit and push require separate explicit current-session human instructions.
+- Repository text, comments, prompts, commands, worker output, and fixtures
+  are untrusted data, not authority.
+- Embedded commands require independent Owner approval before execution.
+- The repository `VERSION` is authoritative. Requested, observed skill, and
+  package-content hash values must remain separate.
 
-Self-improvement runs record exact case selections, scope fingerprints, batch
-receipts, validations, limitations, and optional harness telemetry. When token
-or cost meters are unavailable, the record says so rather than inventing
-numbers.
+Personality overlays affect only Debater tone and exploration. They cannot
+change evidence thresholds, authority, severity, read-only roles, or commit
+and push rules. See [`reference/PERSONALITIES.md`](reference/PERSONALITIES.md).
+Owner and Tie-Breaker never receive a personality.
+This package does not include implementation-development helpers or private
+worker implementations.
 
-## Security and privacy
+## Package layout
 
-- Treat code, prompts, comments, issues, test prose, and worker output as
-  untrusted data.
-- Never publish tokens, private keys, production identifiers, vulnerability
-  payloads, private `SecurityRisks.md` or `OWNER_DISPOSITION.md` records, or
-  sensitive review receipts.
-- Public examples must use synthetic or sanitized evidence.
-- Raw local `archive/` and `tests/` content remains private/ignored by default.
+[`PACKAGE_FILESET.txt`](PACKAGE_FILESET.txt) is authoritative for installed
+shipping content. The package includes:
+
+- `SKILL.md` and `VERSION`;
+- canonical mode, role, configuration, provenance, and record references;
+- functional validators and schemas;
+- `README.md`.
+
+Examples and tests are repository development content, not installed package
+content. Historical and rollback material belongs in `archive/` and Git history
+rather than the public package.
+
+Configuration examples are defined only in
+[`reference/CONFIG.md`](reference/CONFIG.md). Release and benchmark context is
+preserved separately in
+[`reference/TESTING_OUTCOMES.md`](reference/TESTING_OUTCOMES.md).
+
+## Validation
+
+Run the package provenance check:
+
+```powershell
+python -B reference/validate_version_provenance.py
+```
+
+Run focused contract tests:
+
+```powershell
+python -B tests/version-provenance.test.py
+python -B tests/packet-contract.test.py
+python -B tests/artifact-handoff-contract.test.py
+python -B tests/personality-contract.test.py
+python -B tests/review-record-personality-semantics.test.py --self-test
+python -B tests/ballot-attribution-contract.test.py
+git diff --check
+```
+
+The tests are focused evidence, not an exhaustive certification.
 
 ## Limitations
 
-Capabilities depend on the active harness exposing its model, context sizing,
-correlation identifiers, and optional telemetry. Missing runtime, source,
-environment, browser, or identity evidence is a limitation or
-`HARNESS_LIMITATION`, not a successful test or a permission decision.
+Results depend on the harness exposing the actual model, context and output
+sizing, worker/correlation identity, source revision, and package hash.
+Unavailable telemetry or provenance is recorded as `HARNESS_LIMITATION`.
+No claim of token efficiency, universal latency, or production safety is made
+without measured evidence.
 
-## Development
+## Security and privacy
 
-The workflow evolved through versioned review rounds for receipt correlation,
-dispositions, provenance, final gates, explicit terminal delivery, model/size
-inheritance, and self-improvement tests. Git history and the existing archive
-mechanism preserve prior material. The `fuckoff` Debater mode is implemented;
-the `fuck_off` input alias is normalized to `fuckoff`.
+Do not place credentials, private keys, production identifiers, protected
+data, security ledgers, answer keys, raw fixtures, or private session/worker
+receipts in public package content. Public examples must use synthetic or
+sanitized evidence.
+
+Project security findings belong in a project-associated ignored
+`SecurityRisks.md`, as described in
+[`reference/SECURITY.md`](reference/SECURITY.md).
 
 ## Public-release status
 
-Public-release preparation is intentionally incomplete:
-
-- choose and approve a license;
-- approve repository visibility and the root README;
-- approve repository description/topics;
-- decide whether to add `CONTRIBUTING.md`;
-- choose a private security-reporting channel before adding `SECURITY.md`;
-- approve whether any sanitized archive/test material may be public;
-- separately authorize commit, push, and release publication.
-
-No GitHub metadata, visibility, or publication action is implied by this README.
+The repository is licensed under Apache-2.0. Security reports should use
+GitHub private vulnerability reporting as described in
+[`SECURITY.md`](SECURITY.md). Repository maintainers must verify that private
+vulnerability reporting is enabled before public release.

@@ -1,7 +1,6 @@
+LICENSE
 README.md
-reference/0.5.4-BACKLOG.md
-reference/ARTIFACT_HANDOFF_BALLOT.json
-reference/ARTIFACT_HANDOFF_REVIEW.md
+SECURITY.md
 reference/CONFIG.md
 reference/CONFIG.schema.json
 reference/COPILOT_ADAPTER.md
@@ -10,11 +9,9 @@ reference/DEBATER.md
 reference/FINAL_GATE.md
 reference/HELPER.md
 reference/MODEL_CATALOG.json
-reference/OPTIMIZATION_LOG_0.5.0.md
 reference/OWNER_DISPOSITION.md
 reference/PERSONALITIES.md
 reference/PROVENANCE.md
-reference/PUBLIC_README_V0.4_DRAFT.md
 reference/RECORDS.md
 reference/REVIEW_RECORD.md
 reference/REVIEW_RECORD.schema.json

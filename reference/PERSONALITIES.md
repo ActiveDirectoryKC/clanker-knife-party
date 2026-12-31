@@ -1,9 +1,8 @@
 # Optional review personalities
 
-Version 0.4.1 personalities remain opt-in in 0.5.4 and change review tone and exploratory strategy.
 No personality is active by default. Select one explicitly for the Debater with
 `review.worker_personalities.debater`. Owner, Tie-Breaker, Helper, security-
-specialist, and human roles do not support a v0.4.1 personality.
+specialist, and human roles do not support personalities.
 
 `fuck_off` is accepted as an alias for `fuckoff`. Normalize it to `fuckoff` in
 every packet, manifest, receipt, and review record.
@@ -45,16 +44,10 @@ acceptance or human approval.
 These are expected relative risks, not measured benchmark results. Record real
 telemetry only when the harness exposes it.
 
-| Personality | Useful evidence versus baseline | False-pass risk | False-block risk | Token/operations | Required follow-up |
-|---|---|---|---|---|---|
-| Baseline | Neutral evidence across supplied invariants | Reference point | Reference point | Reference point | Existing Debater review and disposition |
-| `fuckoff` | More edge-case and consistency challenges | Expected lower | Expected higher from noisy objections; reject unsupported blockers | Low/medium increase from detail | Verify every proposed blocker against an invariant and confidence 8+ |
-| `sycophant` | More clear positive evidence and concise strengths | Expected higher unless unsupported approval is actively prevented | Expected lower | Low increase or neutral | Challenge `PASS`/approval claims against negative evidence and seeded defects |
-| `chaotic` | Broader exploratory coverage and alternative hypotheses | Expected lower through diversity, but variable | Expected higher from speculative branches | Medium/high increase plus mandatory review | Always run an independent baseline light review; close only from correlated authority |
-| `gatekeeper` | More coverage of security, performance, reliability, usability, and efficiency | Expected lower inside stated criteria | Medium if criterion boundaries are ignored | Medium/high increase | Reconcile each finding with the exact criterion; reject scope expansion |
-
-## v0.4.2 boundary
-
-If a future public worker/council feature is authorized, it extends public
-reviewer/council behavior only. It excludes implementation-development
-workers, private test workers, optimization helpers, and development receipts.
+| Personality | Useful evidence versus baseline | False-pass risk | False-block risk | Required follow-up |
+|---|---|---|---|---|
+| Baseline | Neutral evidence across supplied invariants | Reference point | Reference point | Existing Debater review and disposition |
+| `fuckoff` | More edge-case and consistency challenges | Expected lower | Expected higher from noisy objections; reject unsupported blockers | Verify every proposed blocker against an invariant and confidence 8+ |
+| `sycophant` | More clear positive evidence and concise strengths | Expected higher unless unsupported approval is actively prevented | Expected lower | Challenge `PASS`/approval claims against negative evidence and seeded defects |
+| `chaotic` | Broader exploratory coverage and alternative hypotheses | Expected lower through diversity, but variable | Expected higher from speculative branches | Always run an independent baseline light review; close only from correlated authority |
+| `gatekeeper` | More coverage of security, performance, reliability, usability, and efficiency | Expected lower inside stated criteria | Medium if criterion boundaries are ignored | Reconcile each finding with the exact criterion; reject scope expansion |
