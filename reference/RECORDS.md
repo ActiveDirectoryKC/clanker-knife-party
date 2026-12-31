@@ -143,7 +143,7 @@ record can be complete:
     completion unless the acquired information and limitations are present.
     A `BLOCK` without a matching suggestions, adjudication, or update-
     authorization delivery is incomplete.
-12. Require `packet.modelConfiguration` to identify the exact current Owner
+12. Require `packet.modelConfiguration` to identify the exact role-resolved
     model and inherited sizing, unless a correlated explicit human override
     receipt is present. Require `human_input` and ordered `agent_questions` to
     match the packet fingerprint, and treat any ambiguity/correlation mismatch
@@ -152,8 +152,10 @@ record can be complete:
     participating worker/role with scope, conclusion, severity/confidence,
     evidence, and a planned Owner response.
 14. Require each worker receipt and participant to match the actual selected
-    role/personality tier and catalog resolution. Baseline and neutral roles
-    inherit the Owner's resolved `baseline-efficient` provider/model/effort.
+    role/personality tier and catalog resolution. Owner/Orchestrator use
+    `baseline-efficient`; ordinary sub-agents use `subagent-efficient`;
+    Tie-Breaker uses `adjudicator-challenger` and must differ from both Owner
+    and the triggering Debater.
     `fuckoff` and `sycophant` require the `creative` tier. `creative-strong`
     or another non-default selection requires one current-session structured
     human override decision matching role, requested/resolved tier, exact

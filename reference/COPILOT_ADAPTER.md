@@ -158,10 +158,16 @@ For the current Copilot desktop harness:
 - Set `kickoff.mode: "interactive"` explicitly and pass the selected model.
 - Pass the selected model through the supported child-session model field.
 - Verify the selected tier resolves through the explicit catalog before
-  dispatch. Configured catalog membership is not runtime availability. If a
-  host-authenticated observation is absent, unavailable, or exposes a
-  different provider/model/effort, fail closed rather than substituting.
-  `not_exposed` is a limitation, never resolved evidence or implicit inheritance.
+  dispatch. Owner/Orchestrator resolve `baseline-efficient` at medium effort;
+  ordinary sub-agents resolve `subagent-efficient` at low effort; Tie-Breaker
+  resolves `adjudicator-challenger` to a model distinct from both Owner and
+  the triggering Debater. Configured catalog membership is not runtime
+  availability. If a host-authenticated
+  observation is absent, unavailable, ambiguous, or exposes a different
+  provider/model/effort, stop the applicable run and ask for the mapping.
+  Persist a confirmed unambiguous provider/tier catalog default before retry;
+  never substitute. `not_exposed` is a limitation, never resolved evidence or
+  implicit inheritance.
 - Use `send_session_message` only with new information that changes the worker's
   task.
 - Use a supported completion notification and yield only after persisting the

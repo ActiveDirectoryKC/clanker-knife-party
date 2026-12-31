@@ -1,6 +1,8 @@
 # Self-improvement recommendation cycle 0.4
 
-Historical record: the 0.4 cycle used an optimization pass per batch. For the
+Historical record: the 0.4 cycle used an optimization pass per batch. Status,
+recommendations, approval gaps, and action statements below describe that cycle,
+not the current repository state or current-session authorization. For the
 current 0.5 cadence, `reference/SELF_IMPROVEMENT_TEST.md` and
 `tests/OPTIMIZATION_INSTRUCTIONS.md` are authoritative.
 

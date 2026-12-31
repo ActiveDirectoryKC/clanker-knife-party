@@ -18,13 +18,15 @@ Configuration precedence is:
 models:
   owner_tier: baseline-efficient
   catalog: reference/MODEL_CATALOG.json
-  owner_effort: low
-  debater_tier: baseline-efficient
+  owner_effort: medium
+  subagent_tier: subagent-efficient
+  subagent_effort: low
+  debater_tier: subagent-efficient
   creative_tier: creative
   creative_strong_tier: creative-strong
-  tie_breaker_tier: inherit-owner-baseline
-  helper_tier: inherit-owner-baseline
-  security_specialist_tier: inherit-owner-baseline
+  tie_breaker_tier: adjudicator-challenger
+  helper_tier: subagent-efficient
+  security_specialist_tier: subagent-efficient
 
 review:
   rebaseline_after: 10
@@ -51,12 +53,22 @@ major_change_triggers:
 
 - Portable configuration contains tier aliases only. Resolve them at runtime
   from the exact catalog named by `models.catalog`.
-- `baseline-efficient` is the provider-independent Owner/neutral default.
-  `creative` is the default for `fuckoff` and `sycophant`. `creative-strong`
-  is an explicit current-session human override tier, not a silent fallback.
-- Tie-Breaker, Helper, Security Specialist, and any neutral Debater inherit
-  the exact provider/model resolved for the Owner baseline, including effort
-  and inherited sizing. A provider-specific ID in portable YAML is invalid.
+- `baseline-efficient` is the provider-independent Owner/Orchestrator default
+  at medium effort. `subagent-efficient` is the low-effort default for every
+  ordinary sub-agent role. `creative` is the default for `fuckoff` and
+  `sycophant`. `creative-strong` is an explicit current-session human override
+  tier, not a silent fallback.
+- Debater, Helper, and Security Specialist use `subagent-efficient` for their
+  ordinary baseline. Tie-Breaker uses `adjudicator-challenger`, a distinct
+  catalog-resolved model perspective from both Owner and the triggering
+  Debater. If the active harness cannot expose that distinct candidate, stop
+  and ask the human; do not reuse a role model or change authority/evidence
+  rules. Roles inherit only context/output sizing from the current session,
+  not another role's provider/model/effort. A provider-specific ID in portable
+  YAML is invalid.
+- Concrete provider mappings and first-class cross-harness equivalents live
+  only in the exact catalog named by `models.catalog`. The portable
+  configuration and role policy never hard-code a product/vendor identifier.
 - The catalog lists configured provider entries, exact provider/model
   candidates, priority, and a revision. `configured=true` is membership, not
   runtime availability. Obtain separate host-authenticated runtime evidence
@@ -64,7 +76,10 @@ major_change_triggers:
   Resolve only when exactly one catalog candidate and runtime observation
   match. Never choose a fallback or priority substitute automatically. A
   missing/stale catalog, unknown tier, ambiguous candidate, unavailable
-  observation, or harness mismatch blocks dispatch.
+  observation, or harness mismatch stops the applicable run and requires
+  human confirmation. Persist the confirmed mapping as the unambiguous
+  provider/tier default in the catalog before retrying; do not treat the
+  one-time answer as runtime evidence or fabricate a substitution.
 - Packets, receipts, participants, worker ballots, and override decisions carry
   the requested tier plus exact resolved provider/model/effort, catalog path,
   revision, SHA-256, and runtime evidence. A tier alias alone is not proof.
@@ -124,8 +139,9 @@ major_change_triggers:
 - Allowed top-level keys are exactly `models`, `review`, `budgets`,
   `authorities`, and `major_change_triggers`.
 - Allowed nested model keys are exactly `owner_tier`, `catalog`, `owner_effort`,
-  `debater_tier`, `creative_tier`, `creative_strong_tier`, `tie_breaker_tier`,
-  `helper_tier`, and `security_specialist_tier`.
+  `subagent_tier`, `subagent_effort`, `debater_tier`, `creative_tier`,
+  `creative_strong_tier`, `tie_breaker_tier`, `helper_tier`, and
+  `security_specialist_tier`.
 - Allowed review keys are exactly `rebaseline_after`, `stall_minutes`, and
   `polling_seconds`, `worker_lifecycle`, `max_default_rounds`, and
   `worker_personalities`.

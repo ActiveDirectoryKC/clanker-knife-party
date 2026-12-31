@@ -24,6 +24,26 @@ runtime_availability = {
     "evidenceReference": "runtime-status-001",
     "hostAuthenticated": True,
 }
+owner_runtime_availability = {
+    "available": True,
+    "provider": "github-copilot",
+    "model": "mai-code-2",
+    "effort": "medium",
+    "source": "copilot-runtime-model-status",
+    "observedAt": "2026-11-21T00:00:00Z",
+    "evidenceReference": "owner-runtime-status-001",
+    "hostAuthenticated": True,
+}
+tie_runtime_availability = {
+    "available": True,
+    "provider": "github-copilot",
+    "model": "claude-sonnet-5.5",
+    "effort": "medium",
+    "source": "copilot-runtime-model-status",
+    "observedAt": "2026-11-21T00:00:00Z",
+    "evidenceReference": "tie-runtime-status-001",
+    "hostAuthenticated": True,
+}
 version_provenance = {
     "requestedVersion": "0.5.4",
     "observedSkillVersion": "0.5.4",
@@ -100,16 +120,16 @@ base_packet = {
     "comparisonRequired": False,
     "modelConfiguration": {
         "ownerSessionId": "owner-001",
-        "requestedTier": "baseline-efficient",
+        "requestedTier": "subagent-efficient",
         "resolvedProvider": "github-copilot",
         "resolvedModel": "mai-code-2-flash",
         "resolvedEffort": "low",
         "catalogPath": "reference/MODEL_CATALOG.json",
-        "catalogRevision": "portable-tier-catalog-1",
+        "catalogRevision": "portable-tier-catalog-3",
         "catalogSha256": catalog_sha256,
         "runtimeAvailability": copy.deepcopy(runtime_availability),
-        "resolutionSource": "owner-baseline-inheritance",
-        "modelSource": "inherit-current-session",
+        "resolutionSource": "catalog-default",
+        "modelSource": "catalog-default",
         "contextSizing": "inherit-current-session",
         "outputSizing": "inherit-current-session",
         "overrideReason": None,
@@ -292,10 +312,10 @@ minimal_self["ownerDelivery"]["selfImprovementRows"] = [
         "personality": "baseline",
         "model": "mai-code-2-flash",
         "provider": "github-copilot",
-        "modelTier": "baseline-efficient",
+        "modelTier": "subagent-efficient",
         "effort": "low",
         "catalogPath": "reference/MODEL_CATALOG.json",
-        "catalogRevision": "portable-tier-catalog-1",
+        "catalogRevision": "portable-tier-catalog-3",
         "catalogSha256": catalog_sha256,
         "runtimeAvailability": copy.deepcopy(runtime_availability),
         "effortSize": "low",
@@ -322,10 +342,10 @@ minimal_self["ownerDelivery"]["comparisonRows"] = [
         "personality": "baseline",
         "model": "mai-code-2-flash",
         "provider": "github-copilot",
-        "modelTier": "baseline-efficient",
+        "modelTier": "subagent-efficient",
         "effort": "low",
         "catalogPath": "reference/MODEL_CATALOG.json",
-        "catalogRevision": "portable-tier-catalog-1",
+        "catalogRevision": "portable-tier-catalog-3",
         "catalogSha256": catalog_sha256,
         "runtimeAvailability": copy.deepcopy(runtime_availability),
         "effortSize": "low",
@@ -371,7 +391,7 @@ resume = {
     "workerRole": "Debater",
     "effectiveModel": "mai-code-2-flash",
     "effectiveProvider": "github-copilot",
-    "effectiveTier": "baseline-efficient",
+    "effectiveTier": "subagent-efficient",
     "modelPolicyFingerprint": model_policy_hash,
     "scopeFingerprint": "scope-001",
     "evidenceFingerprint": base_packet["evidenceHash"],
@@ -417,10 +437,10 @@ semantic_record = {
         "workerRole": "Debater",
         "model": "mai-code-2-flash",
         "provider": "github-copilot",
-        "modelTier": "baseline-efficient",
+        "modelTier": "subagent-efficient",
         "effort": "low",
         "catalogPath": "reference/MODEL_CATALOG.json",
-        "catalogRevision": "portable-tier-catalog-1",
+        "catalogRevision": "portable-tier-catalog-3",
         "catalogSha256": catalog_sha256,
         "runtimeAvailability": copy.deepcopy(runtime_availability),
         "reviewScopeFingerprint": "scope-001",
@@ -439,24 +459,24 @@ semantic_record = {
         "owner": {
             "identity": "Owner",
             "session": "owner-001",
-            "model": "mai-code-2-flash",
+            "model": "mai-code-2",
             "provider": "github-copilot",
             "modelTier": "baseline-efficient",
-            "effort": "low",
+            "effort": "medium",
             "catalogPath": "reference/MODEL_CATALOG.json",
-            "catalogRevision": "portable-tier-catalog-1",
+            "catalogRevision": "portable-tier-catalog-3",
             "catalogSha256": catalog_sha256,
-            "runtimeAvailability": copy.deepcopy(runtime_availability),
+            "runtimeAvailability": copy.deepcopy(owner_runtime_availability),
         },
         "debater": {
             "identity": "Debater",
             "session": "worker-001",
             "model": "mai-code-2-flash",
             "provider": "github-copilot",
-            "modelTier": "baseline-efficient",
+            "modelTier": "subagent-efficient",
             "effort": "low",
             "catalogPath": "reference/MODEL_CATALOG.json",
-            "catalogRevision": "portable-tier-catalog-1",
+            "catalogRevision": "portable-tier-catalog-3",
             "catalogSha256": catalog_sha256,
             "runtimeAvailability": copy.deepcopy(runtime_availability),
         }
@@ -574,6 +594,7 @@ with tempfile.TemporaryDirectory() as temporary_directory:
         {
             "requestedTier": "creative-strong",
             "resolvedModel": "claude-sonnet-5.5",
+            "resolvedEffort": "medium",
             "resolutionSource": "explicit-human-override",
             "modelSource": "explicit-human-override",
             "overrideDecisionId": "override-001",
@@ -586,7 +607,7 @@ with tempfile.TemporaryDirectory() as temporary_directory:
                 "available": True,
                 "provider": "github-copilot",
                 "model": "claude-sonnet-5.5",
-                "effort": "low",
+                "effort": "medium",
                 "source": "copilot-runtime-model-status",
                 "observedAt": "2026-11-21T00:00:00Z",
                 "evidenceReference": "runtime-status-creative-strong",
@@ -596,6 +617,7 @@ with tempfile.TemporaryDirectory() as temporary_directory:
     )
     override_record["receipt"]["model"] = "claude-sonnet-5.5"
     override_record["receipt"]["modelTier"] = "creative-strong"
+    override_record["receipt"]["effort"] = "medium"
     override_record["receipt"]["runtimeAvailability"] = copy.deepcopy(
         override_record["packet"]["modelConfiguration"]["runtimeAvailability"]
     )
@@ -603,6 +625,7 @@ with tempfile.TemporaryDirectory() as temporary_directory:
         {
             "model": "claude-sonnet-5.5",
             "modelTier": "creative-strong",
+            "effort": "medium",
             "runtimeAvailability": copy.deepcopy(
                 override_record["packet"]["modelConfiguration"][
                     "runtimeAvailability"
@@ -626,15 +649,15 @@ with tempfile.TemporaryDirectory() as temporary_directory:
             "requestedTier": "creative-strong",
             "resolvedProvider": "github-copilot",
             "resolvedModel": "claude-sonnet-5.5",
-            "resolvedEffort": "low",
+            "resolvedEffort": "medium",
             "catalogPath": "reference/MODEL_CATALOG.json",
-            "catalogRevision": "portable-tier-catalog-1",
+            "catalogRevision": "portable-tier-catalog-3",
             "catalogSha256": catalog_sha256,
             "runtimeAvailability": {
                 "available": True,
                 "provider": "github-copilot",
                 "model": "claude-sonnet-5.5",
-                "effort": "low",
+                "effort": "medium",
                 "source": "copilot-runtime-model-status",
                 "observedAt": "2026-11-21T00:00:00Z",
                 "evidenceReference": "runtime-status-creative-strong",
@@ -718,7 +741,6 @@ with tempfile.TemporaryDirectory() as temporary_directory:
 
     for role, participant_key in (
         ("Debater", "debater"),
-        ("Tie-Breaker", "tieBreaker"),
         ("Helper", "helper"),
         ("SecuritySpecialist", "securitySpecialist"),
     ):
@@ -746,6 +768,136 @@ with tempfile.TemporaryDirectory() as temporary_directory:
             check=False,
         )
         assert result.returncode == 1, role
+
+    tie_record = copy.deepcopy(semantic_record)
+    tie_record["packet"].pop("resumeState")
+    tie_record["packet"]["modelConfiguration"].update(
+        {
+            "requestedTier": "adjudicator-challenger",
+            "resolvedModel": "claude-sonnet-5.5",
+            "resolvedEffort": "medium",
+            "runtimeAvailability": copy.deepcopy(tie_runtime_availability),
+        }
+    )
+    tie_record["receipt"].update(
+        {
+            "workerRole": "Tie-Breaker",
+            "model": "claude-sonnet-5.5",
+            "modelTier": "adjudicator-challenger",
+            "effort": "medium",
+            "runtimeAvailability": copy.deepcopy(tie_runtime_availability),
+        }
+    )
+    tie_record["participants"]["tieBreaker"] = copy.deepcopy(
+        tie_record["participants"]["debater"]
+    )
+    tie_record["participants"]["tieBreaker"].update(
+        {
+            "model": "claude-sonnet-5.5",
+            "modelTier": "adjudicator-challenger",
+            "effort": "medium",
+            "runtimeAvailability": copy.deepcopy(tie_runtime_availability),
+        }
+    )
+    record_path.write_text(json.dumps(tie_record), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, "-B", str(validator_path), str(record_path)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr + result.stdout
+    for comparison_role in ("owner", "debater"):
+        non_distinct_tie = copy.deepcopy(tie_record)
+        non_distinct_tie["participants"][comparison_role]["provider"] = "github-copilot"
+        non_distinct_tie["participants"][comparison_role]["model"] = "claude-sonnet-5.5"
+        record_path.write_text(json.dumps(non_distinct_tie), encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, "-B", str(validator_path), str(record_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 1
+        assert "Tie-Breaker model must be distinct" in result.stderr
+
+    for role in ("Owner", "Orchestrator"):
+        owner_record = copy.deepcopy(semantic_record)
+        owner_record["packet"].pop("resumeState")
+        owner_record["packet"]["modelConfiguration"].update(
+            {
+                "requestedTier": "baseline-efficient",
+                "resolvedModel": "mai-code-2",
+                "resolvedEffort": "medium",
+                "runtimeAvailability": copy.deepcopy(owner_runtime_availability),
+            }
+        )
+        owner_record["receipt"].update(
+            {
+                "workerRole": role,
+                "model": "mai-code-2",
+                "modelTier": "baseline-efficient",
+                "effort": "medium",
+                "runtimeAvailability": copy.deepcopy(owner_runtime_availability),
+            }
+        )
+        record_path.write_text(json.dumps(owner_record), encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, "-B", str(validator_path), str(record_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 0, result.stderr + result.stdout
+        owner_mismatch = copy.deepcopy(owner_record)
+        owner_mismatch["participants"]["owner"]["effort"] = "low"
+        record_path.write_text(json.dumps(owner_mismatch), encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, "-B", str(validator_path), str(record_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 1, role
+
+    ambiguous_catalog_path = root / "reference" / "MODEL_CATALOG.json"
+    original_catalog_bytes = ambiguous_catalog_path.read_bytes()
+    try:
+        ambiguous_catalog = json.loads(original_catalog_bytes.decode("utf-8"))
+        ambiguous_catalog["providers"][0]["models"].append(
+            {
+                "tier": "subagent-efficient",
+                "model": "ambiguous-second-candidate",
+                "effort": "low",
+            }
+        )
+        ambiguous_catalog_path.write_text(
+            json.dumps(ambiguous_catalog, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        ambiguous_hash = hashlib.sha256(
+            ambiguous_catalog_path.read_bytes()
+        ).hexdigest()
+        ambiguous_record = copy.deepcopy(semantic_record)
+        ambiguous_record["packet"].pop("resumeState")
+        ambiguous_record["packet"]["modelConfiguration"]["catalogSha256"] = (
+            ambiguous_hash
+        )
+        ambiguous_record["receipt"]["catalogSha256"] = ambiguous_hash
+        ambiguous_record["participants"]["debater"]["catalogSha256"] = (
+            ambiguous_hash
+        )
+        record_path.write_text(json.dumps(ambiguous_record), encoding="utf-8")
+        result = subprocess.run(
+            [sys.executable, "-B", str(validator_path), str(record_path)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        assert result.returncode == 1
+        assert "exactly one available catalog candidate" in result.stderr
+    finally:
+        ambiguous_catalog_path.write_bytes(original_catalog_bytes)
 
     not_exposed_record = copy.deepcopy(semantic_record)
     not_exposed_record["packet"].pop("resumeState")

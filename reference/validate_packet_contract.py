@@ -67,24 +67,25 @@ if isinstance(packet, dict):
             provider_name = model_configuration.get("resolvedProvider")
             exact_model = model_configuration.get("resolvedModel")
             effort = model_configuration.get("resolvedEffort")
-            matches = []
+            candidates = []
             for provider in catalog.get("providers", []):
                 if provider.get("provider") != provider_name or provider.get(
                     "configured"
                 ) is not True:
                     continue
                 for candidate in provider.get("models", []):
-                    if (
-                        candidate.get("tier") == requested_tier
-                        and candidate.get("model") == exact_model
-                        and candidate.get("effort") == effort
-                    ):
-                        matches.append(
-                            (provider.get("priority"), provider_name, exact_model)
-                        )
-            if len(matches) != 1:
+                    if candidate.get("tier") == requested_tier:
+                        candidates.append(candidate)
+            if len(candidates) != 1:
                 errors.append(
                     "Model resolution must match exactly one available catalog candidate."
+                )
+            elif (
+                candidates[0].get("model") != exact_model
+                or candidates[0].get("effort") != effort
+            ):
+                errors.append(
+                    "Resolved model and effort do not match the unique catalog candidate."
                 )
             if model_configuration.get("catalogSha256") != catalog_hash:
                 errors.append(
@@ -97,9 +98,15 @@ if isinstance(packet, dict):
                     "packet.modelConfiguration.catalogRevision does not match the catalog."
                 )
             personality = packet.get("workerPersonalities", {}).get("debater")
-            expected_tier = (
-                "creative" if personality in {"fuckoff", "sycophant"} else "baseline-efficient"
-            )
+            worker_role = receipt.get("workerRole")
+            if worker_role in {"Owner", "Orchestrator"}:
+                expected_tier = "baseline-efficient"
+            elif worker_role == "Tie-Breaker":
+                expected_tier = "adjudicator-challenger"
+            elif worker_role == "Debater" and personality in {"fuckoff", "sycophant"}:
+                expected_tier = "creative"
+            else:
+                expected_tier = "subagent-efficient"
             if model_configuration.get("modelSource") == "explicit-human-override":
                 if requested_tier not in {"creative-strong"}:
                     errors.append(
@@ -111,7 +118,6 @@ if isinstance(packet, dict):
                 )
             if model_configuration.get("resolutionSource") not in {
                 "catalog-default",
-                "owner-baseline-inheritance",
                 "explicit-human-override",
             }:
                 errors.append("Model resolution source is unsupported.")
@@ -157,22 +163,12 @@ if isinstance(packet, dict):
                 errors.append(
                     "Model source and resolution source disagree about human override."
                 )
-            neutral_role = (
-                receipt.get("workerRole") != "Debater"
-                or packet.get("workerPersonalities", {}).get("debater")
-                not in {"fuckoff", "sycophant"}
-            )
             if (
                 model_configuration.get("modelSource") != "explicit-human-override"
-                and model_configuration.get("resolutionSource")
-                != (
-                    "owner-baseline-inheritance"
-                    if neutral_role
-                    else "catalog-default"
-                )
+                and model_configuration.get("resolutionSource") != "catalog-default"
             ):
                 errors.append(
-                    "Model resolution source does not match neutral inheritance or creative catalog selection."
+                    "Default model resolution must come from the role-specific catalog mapping."
                 )
             if model_configuration.get("modelSource") == "explicit-human-override":
                 override_matches = []
@@ -680,6 +676,8 @@ if isinstance(packet, dict):
             )
 
         role_key = {
+            "Owner": "owner",
+            "Orchestrator": "owner",
             "Debater": "debater",
             "Tie-Breaker": "tieBreaker",
             "SecuritySpecialist": "securitySpecialist",
@@ -693,33 +691,31 @@ if isinstance(packet, dict):
                     errors.append(
                         "participant." + field + " does not match receipt resolution."
                     )
-        neutral_role = (
-            receipt.get("workerRole") != "Debater"
-            or packet.get("workerPersonalities", {}).get("debater")
-            not in {"fuckoff", "sycophant"}
-        )
-        if neutral_role:
+        if receipt.get("workerRole") == "Tie-Breaker":
             owner = participants.get("owner") if isinstance(participants, dict) else None
-            if not isinstance(owner, dict):
-                errors.append("Neutral role resolution requires Owner baseline metadata.")
-            else:
-                inherited_fields = (
-                    "provider",
-                    "modelTier",
-                    "model",
-                    "effort",
-                    "catalogPath",
-                    "catalogRevision",
-                    "catalogSha256",
-                    "runtimeAvailability",
+            debater = (
+                participants.get("debater")
+                if isinstance(participants, dict)
+                else None
+            )
+            if not isinstance(owner, dict) or not isinstance(debater, dict):
+                errors.append(
+                    "Tie-Breaker resolution requires Owner and Debater metadata."
                 )
-                for field in inherited_fields:
-                    if participant is None or participant.get(field) != owner.get(field):
+            else:
+                tie_identity = (receipt.get("provider"), receipt.get("model"))
+                for comparison_role, comparison in (
+                    ("Owner", owner),
+                    ("Debater", debater),
+                ):
+                    comparison_identity = (
+                        comparison.get("provider"),
+                        comparison.get("model"),
+                    )
+                    if tie_identity == comparison_identity:
                         errors.append(
-                            "Neutral role "
-                            + receipt.get("workerRole", "unknown")
-                            + " does not inherit Owner "
-                            + field
+                            "Tie-Breaker model must be distinct from "
+                            + comparison_role
                             + "."
                         )
 
@@ -747,6 +743,8 @@ if isinstance(packet, dict):
                 if resume.get(field) != expected:
                     errors.append("resumeState." + field + " does not match the active packet/receipt.")
             role_participant_keys = {
+                "Owner": "owner",
+                "Orchestrator": "owner",
                 "Debater": "debater",
                 "Tie-Breaker": "tieBreaker",
                 "SecuritySpecialist": "securitySpecialist",

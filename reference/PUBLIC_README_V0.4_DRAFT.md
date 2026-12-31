@@ -1,11 +1,13 @@
 # Public README draft and release checklist for v0.4.1
 
-Historical draft: its per-batch optimization wording describes the 0.4 workflow.
-The current 0.5 cadence is defined in `tests/OPTIMIZATION_INSTRUCTIONS.md`.
+Historical draft and checklist, retained as a snapshot of the 0.4 planning
+state rather than a current release checklist. Its per-batch optimization
+wording describes the 0.4 workflow. The current 0.5 cadence is defined in
+`tests/OPTIMIZATION_INSTRUCTIONS.md`.
 
-The implementation-approved content now lives in the root `README.md`. This
-file retains the public-release checklist. Publication, GitHub visibility,
-licensing, commit, and push still require separate approval.
+The implementation-approved content lives in the root `README.md`. Historical
+approval and status statements below describe that planning period, not the
+current state or current-session authorization.
 
 ## Purpose
 

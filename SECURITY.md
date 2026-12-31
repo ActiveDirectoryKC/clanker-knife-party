@@ -9,6 +9,5 @@ to reproduce and assess the report, and redact credentials or secrets.
 
 The availability of private vulnerability reporting is a repository
 configuration setting; this document does not claim that the setting is
-enabled. Before a public release, repository maintainers should verify that
-private vulnerability reporting is enabled in the repository's Security
-settings.
+enabled. Repository maintainers should verify its status in the repository's
+Security settings.

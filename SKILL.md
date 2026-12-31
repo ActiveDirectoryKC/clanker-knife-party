@@ -90,10 +90,15 @@ for the complete record tier.
 
 The portable contract uses capability tiers, never provider/model IDs:
 
-- Owner and neutral roles use `baseline-efficient`.
+- Owner and Orchestrator use `baseline-efficient` at medium effort.
+- Ordinary sub-agents use `subagent-efficient` at low effort.
+- Tie-Breaker uses `adjudicator-challenger`, resolved to a model distinct from
+  both Owner and the triggering Debater when that exact runtime candidate is
+  exposed.
 - `fuckoff` and `sycophant` Debaters use `creative`.
 - `creative-strong` requires explicit current-session human choice.
-- Neutral roles inherit the resolved Owner baseline model, effort, and sizing.
+- Roles inherit the current session's context/output sizing, not the Owner's
+  model or effort.
 
 Resolve tiers only through `reference/MODEL_CATALOG.json`. Record catalog path,
 revision, SHA-256, requested tier, exact resolved provider/model/effort, and
@@ -103,7 +108,14 @@ membership, not runtime proof.
 Record actual exposed model and effort. Any model-tier override requires a
 correlated human override receipt. Context and output sizing are not
 role-overridable. If required runtime evidence is unavailable or ambiguous,
-fail closed rather than substituting or truncating.
+stop the applicable run and ask the human for the mapping. Persist the confirmed
+mapping as an unambiguous catalog default before retrying; never substitute a
+model, fabricate runtime evidence, or truncate.
+
+A Tie-Breaker without a distinct, host-authenticated challenger/adjudicator
+candidate stops the applicable adjudication and asks the human for a mapping.
+This model rule does not change Tie-Breaker authority, evidence thresholds, or
+terminal outcomes.
 
 Retain all Critical/High evidence; use an evidence/chunk manifest for bounded
 input. Persist a worker only for a human request or multiple expected

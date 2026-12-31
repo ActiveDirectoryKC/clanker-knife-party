@@ -1,4 +1,5 @@
 LICENSE
+CKP_MANIFESTO.md
 README.md
 SECURITY.md
 reference/CONFIG.md

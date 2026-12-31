@@ -9,13 +9,15 @@
       "properties": {
         "owner_tier": { "const": "baseline-efficient" },
         "catalog": { "type": "string", "minLength": 1 },
-        "owner_effort": { "type": "string", "minLength": 1 },
-        "debater_tier": { "const": "baseline-efficient" },
+        "owner_effort": { "const": "medium" },
+        "subagent_tier": { "const": "subagent-efficient" },
+        "subagent_effort": { "const": "low" },
+        "debater_tier": { "const": "subagent-efficient" },
         "creative_tier": { "const": "creative" },
         "creative_strong_tier": { "const": "creative-strong" },
-        "tie_breaker_tier": { "const": "inherit-owner-baseline" },
-        "helper_tier": { "const": "inherit-owner-baseline" },
-        "security_specialist_tier": { "const": "inherit-owner-baseline" }
+        "tie_breaker_tier": { "const": "adjudicator-challenger" },
+        "helper_tier": { "const": "subagent-efficient" },
+        "security_specialist_tier": { "const": "subagent-efficient" }
       },
       "additionalProperties": false
     },
