@@ -1,4 +1,7 @@
-# Public README draft and release checklist for v0.4.0
+# Public README draft and release checklist for v0.4.1
+
+Historical draft: its per-batch optimization wording describes the 0.4 workflow.
+The current 0.5 cadence is defined in `tests/OPTIMIZATION_INSTRUCTIONS.md`.
 
 The implementation-approved content now lives in the root `README.md`. This
 file retains the public-release checklist. Publication, GitHub visibility,
@@ -62,6 +65,11 @@ dispositions, provenance, final gates, explicit terminal delivery, model/size
 inheritance, and self-improvement tests. Older versions are retained through
 Git history and the repository's archive mechanism.
 
+Version 0.4.1 adds only optional Debater personalities. Owner and Tie-Breaker
+remain neutral. A future v0.4.2 public worker/council feature does not include
+implementation-development helpers, private test workers, or development
+receipts.
+
 ## Public-release metadata checklist
 
 - Confirm repository description: "Evidence-based adversarial review workflow
@@ -80,6 +88,6 @@ Git history and the repository's archive mechanism.
 ## Approval gap
 
 Drafted: README structure/content, metadata recommendation, and checklist.
-Still requires explicit human approval: final 0.4.0 publication package,
+Still requires explicit human approval: final 0.4.1 publication package,
 license, GitHub visibility, public security-reporting channel/contributing
 policy, archive/test publication scope, commit, and push.

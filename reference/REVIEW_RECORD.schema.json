@@ -4,6 +4,7 @@
   "type": "object",
   "required": [
     "skillVersion",
+    "versionProvenance",
     "reviewMode",
     "receipt",
     "packet",
@@ -16,13 +17,21 @@
     "finalGate"
   ],
   "properties": {
-    "skillVersion": { "const": "0.4.0" },
+    "skillVersion": { "const": "0.5.4" },
+    "versionProvenance": { "$ref": "#/$defs/versionProvenance" },
     "reviewMode": {
       "type": "string",
       "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker", "self-improvement-test"]
     },
     "receipt": { "$ref": "#/$defs/reviewReceipt" },
     "usageTelemetry": { "$ref": "#/$defs/usageTelemetry" },
+    "contextOptimization": { "$ref": "#/$defs/contextOptimization" },
+    "phaseTiming": { "$ref": "#/$defs/phaseTiming" },
+    "implementationAuthorization": { "$ref": "#/$defs/implementationAuthorization" },
+    "commitAuthorization": { "$ref": "#/$defs/operationAuthorization" },
+    "pushAuthorization": { "$ref": "#/$defs/operationAuthorization" },
+    "chaoticDebaterReceipt": { "$ref": "#/$defs/chaoticDebaterReceipt" },
+    "independentLightReview": { "$ref": "#/$defs/independentLightReview" },
     "selfImprovementBatches": {
       "type": "array",
       "minItems": 1,
@@ -33,10 +42,18 @@
       "required": [
         "packetId",
         "evidenceHash",
+        "evidenceManifest",
+        "versionProvenance",
+        "packetTier",
         "decision",
         "proposal",
         "nonGoals",
         "invariants",
+        "securityClassification",
+        "baseRevision",
+        "reviewedRevision",
+        "scopeFingerprint",
+        "validationState",
         "changedFiles",
         "expectedOutcomeVocabulary",
         "terminalDeliveryOutcomeVocabulary",
@@ -45,11 +62,35 @@
         "humanInputCorrelation",
         "comparisonRequired",
         "modelConfiguration",
+        "contextManifest",
+        "workerPersonalities",
+        "personalitySource",
         "persistence"
       ],
       "properties": {
         "packetId": { "type": "string", "minLength": 1 },
-        "evidenceHash": { "type": "string", "minLength": 16 },
+        "evidenceHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "evidenceManifest": { "$ref": "#/$defs/evidenceManifest" },
+        "versionProvenance": { "$ref": "#/$defs/versionProvenance" },
+        "packetTier": {
+          "type": "string",
+          "enum": ["compact-light", "complete-full", "self-improvement"]
+        },
+        "securityClassification": {
+          "type": "string",
+          "enum": ["none", "security-sensitive", "security-block"]
+        },
+        "baseRevision": { "type": "string", "minLength": 1 },
+        "reviewedRevision": { "type": "string", "minLength": 1 },
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "validationState": { "$ref": "#/$defs/validationState" },
+        "resumeState": {
+          "anyOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/resumeState" }
+          ]
+        },
+        "contextManifest": { "$ref": "#/$defs/contextManifest" },
         "decision": { "type": "string", "minLength": 1 },
         "proposal": { "type": "string", "minLength": 1 },
         "nonGoals": { "type": "array", "items": { "type": "string" } },
@@ -84,7 +125,32 @@
           "maxItems": 20,
           "items": { "$ref": "#/$defs/selfImprovementTestCase" }
         },
+        "selfImprovementTriggers": { "$ref": "#/$defs/selfImprovementTriggers" },
         "modelConfiguration": { "$ref": "#/$defs/modelConfiguration" },
+        "workerPersonalities": {
+          "type": "object",
+          "required": ["debater"],
+          "properties": {
+            "debater": {
+              "type": "string",
+              "enum": ["none", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+            },
+            "owner": { "const": "none" },
+            "tieBreaker": { "const": "none" },
+            "helper": { "const": "none" },
+            "securitySpecialist": { "const": "none" }
+          },
+          "additionalProperties": false
+        },
+        "personalitySource": {
+          "type": "string",
+          "enum": [
+            "baseline-omitted",
+            "explicit-null",
+            "explicit-configuration",
+            "explicit-current-session"
+          ]
+        },
         "persistence": {
           "type": "object",
           "required": ["mode"],
@@ -118,6 +184,7 @@
         "baseRevision",
         "reviewedRevision",
         "finalRevision",
+        "reviewScopeFingerprint",
         "reviewDepth",
         "securityClassification"
       ],
@@ -126,6 +193,7 @@
         "baseRevision": { "type": "string", "minLength": 1 },
         "reviewedRevision": { "type": "string", "minLength": 1 },
         "finalRevision": { "type": "string", "minLength": 1 },
+        "reviewScopeFingerprint": { "type": "string", "minLength": 1 },
         "reviewDepth": {
           "type": "string",
           "enum": ["light-commit", "full-final", "security-specialist", "tie-breaker", "self-improvement-test"]
@@ -277,6 +345,25 @@
         "properties": {
           "packet": {
             "properties": {
+              "workerPersonalities": {
+                "properties": { "debater": { "const": "chaotic" } },
+                "required": ["debater"]
+              }
+            },
+            "required": ["workerPersonalities"]
+          }
+        },
+        "required": ["packet"]
+      },
+      "then": {
+        "required": ["chaoticDebaterReceipt", "independentLightReview"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "packet": {
+            "properties": {
               "modelConfiguration": {
                 "properties": { "modelSource": { "const": "explicit-human-override" } },
                 "required": ["modelSource"]
@@ -338,11 +425,22 @@
     {
       "if": {
         "anyOf": [
-          { "properties": { "reviewMode": { "const": "full-final" } } },
-          { "properties": { "reviewMode": { "const": "security-specialist" } } },
-          { "properties": { "reviewMode": { "const": "tie-breaker" } } },
-          { "properties": { "reviewMode": { "const": "self-improvement-test" } } },
-          { "properties": { "blockers": { "minItems": 1 } } }
+          {
+            "properties": { "reviewMode": { "const": "full-final" } },
+            "required": ["reviewMode"]
+          },
+          {
+            "properties": { "reviewMode": { "const": "security-specialist" } },
+            "required": ["reviewMode"]
+          },
+          {
+            "properties": { "reviewMode": { "const": "tie-breaker" } },
+            "required": ["reviewMode"]
+          },
+          {
+            "properties": { "blockers": { "minItems": 1 } },
+            "required": ["blockers"]
+          }
         ]
       },
       "then": {
@@ -351,20 +449,69 @@
     },
     {
       "if": { "properties": { "reviewMode": { "const": "light-commit" } } },
-      "then": { "required": ["debater"] }
+      "then": {
+        "required": ["debater"],
+        "properties": {
+          "packet": {
+            "properties": {
+              "packetTier": { "const": "compact-light" },
+              "selfImprovementTestCases": false
+            }
+          }
+        }
+      }
     },
     {
       "if": { "properties": { "reviewMode": { "const": "full-final" } } },
-      "then": { "required": ["debater"] }
+      "then": {
+        "required": ["debater"],
+        "properties": {
+          "packet": {
+            "properties": {
+              "packetTier": { "const": "complete-full" },
+              "selfImprovementTestCases": false
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "anyOf": [
+          {
+            "properties": { "reviewMode": { "const": "security-specialist" } },
+            "required": ["reviewMode"]
+          },
+          {
+            "properties": { "reviewMode": { "const": "tie-breaker" } },
+            "required": ["reviewMode"]
+          },
+          {
+            "properties": { "blockers": { "minItems": 1 } },
+            "required": ["blockers"]
+          }
+        ]
+      },
+      "then": {
+        "properties": {
+          "packet": {
+            "properties": {
+              "packetTier": { "const": "complete-full" },
+              "selfImprovementTestCases": false
+            }
+          }
+        }
+      }
     },
     {
       "if": { "properties": { "reviewMode": { "const": "self-improvement-test" } } },
       "then": {
-        "required": ["debater", "selfImprovementBatches", "usageTelemetry"],
+        "required": ["debater"],
         "properties": {
           "packet": {
-            "required": ["selfImprovementTestCases"],
+            "required": ["selfImprovementTestCases", "selfImprovementTriggers"],
             "properties": {
+              "packetTier": { "const": "self-improvement" },
               "comparisonRequired": { "const": true }
             }
           },
@@ -373,8 +520,192 @@
             "properties": {
               "selfImprovementRows": { "minItems": 1 }
             }
-          },
-          "selfImprovementBatches": { "minItems": 1 }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "packet": { "properties": { "selfImprovementTriggers": false } }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "packet": {
+            "properties": {
+              "selfImprovementTriggers": {
+                "anyOf": [
+                  {
+                    "properties": { "batching": { "const": true } },
+                    "required": ["batching"]
+                  },
+                  {
+                    "properties": { "noWrite": { "const": true } },
+                    "required": ["noWrite"]
+                  }
+                ]
+              }
+            },
+            "required": ["selfImprovementTriggers"]
+          }
+        },
+        "required": ["packet"]
+      },
+      "then": {
+        "required": ["selfImprovementBatches"],
+        "properties": { "selfImprovementBatches": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reviewMode": { "const": "self-improvement-test" },
+          "packet": {
+            "properties": {
+              "selfImprovementTriggers": {
+                "properties": {
+                  "batching": { "const": false },
+                  "noWrite": { "const": false }
+                },
+                "required": ["batching", "noWrite"]
+              }
+            },
+            "required": ["selfImprovementTriggers"]
+          }
+        },
+        "required": ["reviewMode", "packet"]
+      },
+      "then": {
+        "properties": { "selfImprovementBatches": false }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "packet": {
+            "properties": {
+              "selfImprovementTriggers": {
+                "properties": { "noWrite": { "const": true } },
+                "required": ["noWrite"]
+              }
+            },
+            "required": ["selfImprovementTriggers"]
+          }
+        },
+        "required": ["packet"]
+      },
+      "then": {
+        "required": ["selfImprovementBatches"],
+        "properties": { "selfImprovementBatches": { "minItems": 1 } }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "packet": {
+            "properties": {
+              "selfImprovementTriggers": {
+                "properties": { "telemetry": { "const": true } },
+                "required": ["telemetry"]
+              }
+            },
+            "required": ["selfImprovementTriggers"]
+          }
+        },
+        "required": ["packet"]
+      },
+      "then": { "required": ["usageTelemetry"] }
+    },
+    {
+      "if": {
+        "properties": {
+          "reviewMode": { "const": "self-improvement-test" },
+          "packet": {
+            "properties": {
+              "selfImprovementTriggers": {
+                "properties": { "telemetry": { "const": false } },
+                "required": ["telemetry"]
+              }
+            },
+            "required": ["selfImprovementTriggers"]
+          }
+        },
+        "required": ["reviewMode", "packet"]
+      },
+      "then": {
+        "properties": { "usageTelemetry": false }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "packet": {
+            "properties": {
+              "selfImprovementTriggers": {
+                "properties": { "optimization": { "const": true } },
+                "required": ["optimization"]
+              }
+            },
+            "required": ["selfImprovementTriggers"]
+          }
+        },
+        "required": ["packet"]
+      },
+      "then": { "required": ["contextOptimization"] }
+    },
+    {
+      "if": {
+        "properties": {
+          "reviewMode": { "const": "self-improvement-test" },
+          "packet": {
+            "properties": {
+              "selfImprovementTriggers": {
+                "properties": { "optimization": { "const": false } },
+                "required": ["optimization"]
+              }
+            },
+            "required": ["selfImprovementTriggers"]
+          }
+        },
+        "required": ["reviewMode", "packet"]
+      },
+      "then": {
+        "properties": { "contextOptimization": false }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "reviewMode": { "const": "self-improvement-test" },
+          "packet": {
+            "properties": {
+              "selfImprovementTriggers": {
+                "properties": { "noWrite": { "const": true } },
+                "required": ["noWrite"]
+              }
+            },
+            "required": ["selfImprovementTriggers"]
+          }
+        },
+        "required": ["reviewMode", "packet"]
+      },
+      "then": {
+        "properties": {
+          "selfImprovementBatches": {
+            "items": {
+              "required": [
+                "noWriteBeforeFingerprint",
+                "noWriteAfterFingerprint",
+                "noWriteTargetScope",
+                "noWriteSnapshotSource",
+                "noWriteSnapshotSourceEventId",
+                "noWriteSnapshotResolution",
+                "noWriteTargetDelta",
+                "noWriteComplete"
+              ]
+            }
+          }
         }
       }
     },
@@ -727,9 +1058,551 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "artifactHandoff": {
+                "properties": {
+                  "publish": {
+                    "properties": { "status": { "const": "failed" } },
+                    "required": ["status"]
+                  }
+                },
+                "required": ["publish"]
+              }
+            },
+            "required": ["artifactHandoff"]
+          }
+        },
+        "required": ["ownerDelivery"]
+      },
+      "then": {
+        "properties": {
+          "finalGate": { "properties": { "outcome": { "const": "BLOCK" } } },
+          "ownerDelivery": {
+            "properties": {
+              "classification": {
+                "enum": [
+                  "ACTIONABLE_SUGGESTIONS",
+                  "HUMAN_ADJUDICATION_REQUIRED",
+                  "AUTHORIZATION_TO_UPDATE_REQUESTED"
+                ]
+              },
+              "artifactHandoff": {
+                "properties": {
+                  "blocker": {
+                    "properties": {
+                      "type": { "const": "publish_failure" },
+                      "capability": { "const": "publish_artifact" }
+                    },
+                    "required": ["type", "capability"]
+                  }
+                },
+                "required": ["blocker"]
+              }
+            }
+          }
+        },
+        "required": ["finalGate"]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "finalGate": {
+            "properties": { "outcome": { "const": "PASS" } },
+            "required": ["outcome"]
+          }
+        },
+        "required": ["finalGate"]
+      },
+      "then": {
+        "properties": {
+          "ownerDelivery": {
+            "properties": {
+              "artifactHandoff": {
+                "properties": {
+                  "artifactKind": { "type": "string" },
+                    "customArtifactKind": { "type": "string", "minLength": 1 },
+                  "artifactDestination": { "type": "object" },
+                  "path": { "type": "string" },
+                  "sha256": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+                  "revision": { "type": "string" },
+                  "changeStatus": { "enum": ["created", "updated"] },
+                  "createdBeforeCompletion": { "const": true },
+                  "verificationStatus": { "const": "verified" },
+                  "ownerHandoff": {
+                    "properties": {
+                      "status": { "const": "delivered" },
+                      "destination": {
+                        "enum": ["owner-session", "execution-thread"]
+                      },
+                      "reference": { "type": "string", "minLength": 1 }
+                    },
+                    "required": ["status", "destination", "reference"]
+                  },
+                  "publish": {
+                    "properties": {
+                      "status": { "enum": ["not_requested", "published"] }
+                    }
+                  },
+                  "blocker": { "type": "null" }
+                },
+                "required": [
+                  "artifactKind",
+                  "artifactDestination",
+                  "path",
+                  "sha256",
+                  "revision",
+                  "changeStatus",
+                  "createdBeforeCompletion",
+                  "verificationStatus",
+                  "ownerHandoff",
+                  "publish",
+                  "blocker"
+                ]
+              }
+            },
+            "required": ["artifactHandoff"]
+          }
+        }
+      }
     }
   ],
   "$defs": {
+    "validationState": {
+      "type": "object",
+      "required": ["status", "limitations"],
+      "properties": {
+        "status": { "enum": ["complete", "partial", "unavailable"] },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "unavailable" } } },
+          "then": { "properties": { "limitations": { "minItems": 1 } } }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "evidenceManifest": {
+      "type": "object",
+      "required": ["scopeFingerprint", "aggregateHash", "references"],
+      "properties": {
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "aggregateHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "references": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/evidenceReference" }
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidenceReference": {
+      "type": "object",
+      "required": [
+        "artifactId",
+        "locator",
+        "trackedFile",
+        "available",
+        "contentHash",
+        "scopeFingerprint",
+        "limitation"
+      ],
+      "properties": {
+        "artifactId": { "type": "string", "minLength": 1 },
+        "locator": { "type": ["string", "null"], "minLength": 1 },
+        "trackedFile": { "type": "boolean" },
+        "available": { "type": "boolean" },
+        "contentHash": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "limitation": { "type": ["string", "null"] }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "available": { "const": true } } },
+          "then": {
+            "properties": {
+              "locator": { "type": "string", "minLength": 1 },
+              "contentHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "limitation": { "type": "null" }
+            }
+          }
+        },
+        {
+          "if": { "properties": { "available": { "const": false } } },
+          "then": {
+            "properties": {
+              "contentHash": { "type": "null" },
+              "limitation": { "type": "string", "minLength": 1 },
+              "trackedFile": { "const": false }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "selfImprovementTriggers": {
+      "type": "object",
+      "required": ["batching", "noWrite", "telemetry", "optimization"],
+      "properties": {
+        "batching": { "type": "boolean" },
+        "noWrite": { "type": "boolean" },
+        "telemetry": { "type": "boolean" },
+        "optimization": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "resumeState": {
+      "type": "object",
+      "required": [
+        "assignmentId",
+        "requestId",
+        "sessionId",
+        "workerName",
+        "workerRole",
+        "effectiveProvider",
+        "effectiveTier",
+        "effectiveModel",
+        "modelPolicyFingerprint",
+        "scopeFingerprint",
+        "evidenceFingerprint",
+        "receiptHash",
+        "packetId",
+        "packetHash",
+        "versionProvenance",
+        "round",
+        "compatibilityFingerprint",
+        "nextAction",
+        "recomputed",
+        "workerReplaced",
+        "findingMutated"
+      ],
+      "properties": {
+        "assignmentId": { "type": "string", "minLength": 1 },
+        "requestId": { "type": "string", "minLength": 1 },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "workerName": { "type": "string", "minLength": 1 },
+        "workerRole": {
+          "type": "string",
+          "enum": ["Debater", "Tie-Breaker", "SecuritySpecialist", "Helper"]
+        },
+        "effectiveProvider": { "type": "string", "minLength": 1 },
+        "effectiveTier": { "$ref": "#/$defs/modelTier" },
+        "effectiveModel": { "type": "string", "minLength": 1 },
+        "modelPolicyFingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "evidenceFingerprint": { "type": "string", "minLength": 1 },
+        "receiptHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "packetId": { "type": "string", "minLength": 1 },
+        "packetHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "versionProvenance": { "$ref": "#/$defs/versionProvenance" },
+        "round": { "type": "integer", "minimum": 0 },
+        "compatibilityFingerprint": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "nextAction": { "type": "string", "minLength": 1 },
+        "recomputed": { "const": false },
+        "workerReplaced": { "const": false },
+        "findingMutated": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "contextManifest": {
+      "type": "object",
+      "required": [
+        "reviewedRevision",
+        "modelFiles",
+        "excludedFiles",
+        "modelBytes",
+        "modelLines"
+      ],
+      "properties": {
+        "reviewedRevision": { "type": "string", "minLength": 1 },
+        "modelFiles": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/loadedContextFile" }
+        },
+        "excludedFiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "reason"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "minLength": 1 }
+            },
+            "additionalProperties": false
+          }
+        },
+        "modelBytes": { "type": "integer", "minimum": 0 },
+        "modelLines": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "loadedContextFile": {
+      "type": "object",
+      "required": ["path", "contentHash", "bytes", "lines"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "contentHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "lines": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "phaseTiming": {
+      "type": "object",
+      "required": ["availability", "source", "phases", "limitations"],
+      "properties": {
+        "availability": { "type": "boolean" },
+        "source": { "type": ["string", "null"] },
+        "phases": {
+          "type": "object",
+          "properties": {
+            "queueMs": { "type": ["integer", "null"], "minimum": 0 },
+            "firstTokenMs": { "type": ["integer", "null"], "minimum": 0 },
+            "generationMs": { "type": ["integer", "null"], "minimum": 0 },
+            "workerWaitMs": { "type": ["integer", "null"], "minimum": 0 },
+            "humanWaitMs": { "type": ["integer", "null"], "minimum": 0 },
+            "hostSchedulingMs": { "type": ["integer", "null"], "minimum": 0 },
+            "stallLastEvent": { "type": ["string", "null"] },
+            "start": { "type": ["string", "null"] },
+            "end": { "type": ["string", "null"] }
+          },
+          "additionalProperties": false
+        },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "availability": { "const": true } } },
+          "then": {
+            "properties": { "source": { "type": "string", "minLength": 1 } }
+          }
+        },
+        {
+          "if": { "properties": { "availability": { "const": false } } },
+          "then": {
+            "properties": {
+              "source": { "type": "null" },
+              "limitations": { "minItems": 1 }
+            }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "contextFile": {
+      "type": "object",
+      "required": ["path", "bytes", "lines"],
+      "properties": {
+        "path": { "type": "string", "minLength": 1 },
+        "bytes": { "type": "integer", "minimum": 0 },
+        "lines": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "contextModeMeasurement": {
+      "type": "object",
+      "required": [
+        "mode",
+        "baselineModelFiles",
+        "baselineValidationFiles",
+        "modelFiles",
+        "validationFiles",
+        "baselineModelBytes",
+        "currentModelBytes",
+        "baselineModelLines",
+        "currentModelLines",
+        "baselineValidationBytes",
+        "currentValidationBytes",
+        "baselineValidationLines",
+        "currentValidationLines"
+      ],
+      "properties": {
+        "mode": { "type": "string", "enum": ["light-commit", "full-final", "final-gate"] },
+        "baselineModelFiles": { "type": "array", "items": { "$ref": "#/$defs/contextFile" } },
+        "baselineValidationFiles": { "type": "array", "items": { "$ref": "#/$defs/contextFile" } },
+        "modelFiles": { "type": "array", "items": { "$ref": "#/$defs/contextFile" } },
+        "validationFiles": { "type": "array", "items": { "$ref": "#/$defs/contextFile" } },
+        "baselineModelBytes": { "type": "integer", "minimum": 0 },
+        "currentModelBytes": { "type": "integer", "minimum": 0 },
+        "baselineModelLines": { "type": "integer", "minimum": 0 },
+        "currentModelLines": { "type": "integer", "minimum": 0 },
+        "baselineValidationBytes": { "type": "integer", "minimum": 0 },
+        "currentValidationBytes": { "type": "integer", "minimum": 0 },
+        "baselineValidationLines": { "type": "integer", "minimum": 0 },
+        "currentValidationLines": { "type": "integer", "minimum": 0 },
+        "limitations": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "contextOptimization": {
+      "type": "object",
+      "required": ["baselineRevision", "currentRevision", "baselineManifestHash", "measurementMethod", "modes", "telemetry"],
+      "properties": {
+        "baselineRevision": { "type": "string", "minLength": 1 },
+        "currentRevision": { "type": "string", "minLength": 1 },
+        "baselineManifestHash": { "type": "string", "minLength": 16 },
+        "measurementMethod": { "const": "filesystem-byte-and-line-count" },
+        "modes": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "allOf": [
+            {
+              "contains": { "properties": { "mode": { "const": "light-commit" } }, "required": ["mode"] },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": { "properties": { "mode": { "const": "full-final" } }, "required": ["mode"] },
+              "minContains": 1,
+              "maxContains": 1
+            },
+            {
+              "contains": { "properties": { "mode": { "const": "final-gate" } }, "required": ["mode"] },
+              "minContains": 1,
+              "maxContains": 1
+            }
+          ],
+          "items": { "$ref": "#/$defs/contextModeMeasurement" }
+        },
+        "telemetry": { "$ref": "#/$defs/usageTelemetry" }
+      },
+      "additionalProperties": false
+    },
+    "implementationAuthorization": {
+      "type": "object",
+      "required": [
+        "authorizationId",
+        "identity",
+        "currentSessionId",
+        "userEventId",
+        "approvedScope",
+        "approvedScopeHash",
+        "approvedVersion",
+        "approvalTextHash",
+        "timestamp",
+        "commitAuthorized",
+        "pushAuthorized"
+      ],
+      "properties": {
+        "authorizationId": { "type": "string", "minLength": 1 },
+        "identity": { "type": "string", "minLength": 1 },
+        "currentSessionId": { "type": "string", "minLength": 1 },
+        "userEventId": { "type": "string", "minLength": 1 },
+        "approvedScope": { "type": "string", "minLength": 1 },
+        "approvedScopeHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "approvedVersion": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "approvalTextHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "timestamp": { "type": "string", "format": "date-time" },
+        "commitAuthorized": { "const": false },
+        "pushAuthorized": { "const": false }
+      },
+      "additionalProperties": false
+    },
+    "operationAuthorization": {
+      "type": "object",
+      "required": [
+        "authorizationId",
+        "operation",
+        "identity",
+        "currentSessionId",
+        "userEventId",
+        "hostEventResolution",
+        "exactRevision",
+        "targetRef",
+        "scopeFingerprint",
+        "approvalTextHash",
+        "timestamp"
+      ],
+      "properties": {
+        "authorizationId": { "type": "string", "minLength": 1 },
+        "operation": { "enum": ["commit", "push"] },
+        "identity": { "type": "string", "minLength": 1 },
+        "currentSessionId": { "type": "string", "minLength": 1 },
+        "userEventId": { "type": "string", "minLength": 1 },
+        "hostEventResolution": {
+          "type": "object",
+          "required": ["source", "eventId", "authenticated", "scopeFingerprint", "revision"],
+          "properties": {
+            "source": { "type": "string", "enum": ["copilot-current-session"] },
+            "eventId": { "type": "string", "minLength": 1 },
+            "authenticated": { "const": true },
+            "scopeFingerprint": { "type": "string", "minLength": 1 },
+            "revision": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "exactRevision": { "type": "string", "minLength": 1 },
+        "targetRef": { "type": "string", "minLength": 1 },
+        "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "approvalTextHash": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "timestamp": { "type": "string", "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "versionProvenance": {
+      "type": "object",
+      "required": [
+        "requestedVersion",
+        "observedSkillVersion",
+        "packageContentHash",
+        "availability",
+        "classification"
+      ],
+      "properties": {
+        "requestedVersion": { "type": ["string", "null"], "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "observedSkillVersion": { "type": ["string", "null"], "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+        "packageContentHash": { "type": ["string", "null"], "pattern": "^[a-f0-9]{64}$" },
+        "availability": {
+          "type": "object",
+          "required": ["requested", "observed", "packageContent"],
+          "properties": {
+            "requested": { "type": "boolean" },
+            "observed": { "type": "boolean" },
+            "packageContent": { "type": "boolean" }
+          },
+          "additionalProperties": false
+        },
+        "classification": {
+          "type": "string",
+          "enum": ["CERTIFIED", "HARNESS_LIMITATION"]
+        },
+        "limitation": { "type": ["string", "null"], "minLength": 1 }
+      },
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "properties": { "availability": { "properties": { "requested": { "const": true } }, "required": ["requested"] } } },
+          "then": { "properties": { "requestedVersion": { "type": "string" } }, "required": ["requestedVersion"] }
+        },
+        {
+          "if": { "properties": { "availability": { "properties": { "observed": { "const": true } }, "required": ["observed"] } } },
+          "then": { "properties": { "observedSkillVersion": { "type": "string" } }, "required": ["observedSkillVersion"] }
+        },
+        {
+          "if": { "properties": { "availability": { "properties": { "packageContent": { "const": true } }, "required": ["packageContent"] } } },
+          "then": { "properties": { "packageContentHash": { "type": "string" } }, "required": ["packageContentHash"] }
+        },
+        {
+          "if": { "properties": { "availability": { "properties": { "observed": { "const": false } } } } },
+          "then": { "properties": { "observedSkillVersion": { "type": "null" }, "classification": { "const": "HARNESS_LIMITATION" } }, "required": ["limitation"] }
+        },
+        {
+          "if": { "properties": { "availability": { "properties": { "packageContent": { "const": false } } } } },
+          "then": { "properties": { "packageContentHash": { "type": "null" }, "classification": { "const": "HARNESS_LIMITATION" } }, "required": ["limitation"] }
+        }
+      ]
+    },
     "usageTelemetry": {
       "type": "object",
       "required": ["availability", "limitations"],
@@ -784,6 +1657,9 @@
         "requestId",
         "assignmentId",
         "sessionId",
+        "workerRole",
+        "workerName",
+        "personality",
         "project",
         "branch",
         "cycleSeed",
@@ -798,15 +1674,18 @@
         "processedCaseIdsBefore",
         "processedCaseIdsAfter",
         "scopeFingerprint",
+        "provider",
+        "modelTier",
         "model",
+        "effort",
+        "catalogPath",
+        "catalogRevision",
+        "catalogSha256",
+        "runtimeAvailability",
+        "effortSize",
         "modelSource",
         "contextSizing",
         "outputSizing",
-        "noWriteBeforeFingerprint",
-        "noWriteAfterFingerprint",
-        "noWriteTargetDelta",
-        "noWriteComplete",
-        "optimizationReceipt",
         "terminalCandidate"
       ],
       "properties": {
@@ -814,6 +1693,12 @@
         "requestId": { "type": "string", "minLength": 1 },
         "assignmentId": { "type": ["string", "null"] },
         "sessionId": { "type": "string", "minLength": 1 },
+        "workerRole": { "type": "string", "minLength": 1 },
+        "workerName": { "type": "string", "minLength": 1 },
+        "personality": {
+          "type": "string",
+          "enum": ["baseline", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+        },
         "project": { "type": "string", "minLength": 1 },
         "branch": { "type": ["string", "null"] },
         "cycleSeed": { "type": "string", "minLength": 1 },
@@ -847,7 +1732,15 @@
           "items": { "type": "string", "minLength": 1 }
         },
         "scopeFingerprint": { "type": "string", "minLength": 1 },
+        "provider": { "type": "string", "minLength": 1 },
+        "modelTier": { "$ref": "#/$defs/modelTier" },
         "model": { "type": "string", "minLength": 1 },
+        "effort": { "type": ["string", "null"] },
+        "catalogPath": { "type": "string", "minLength": 1 },
+        "catalogRevision": { "type": "string", "minLength": 1 },
+        "catalogSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "runtimeAvailability": { "$ref": "#/$defs/runtimeAvailability" },
+        "effortSize": { "type": ["string", "null"], "maxLength": 200 },
         "modelSource": {
           "type": "string",
           "enum": ["inherit-current-session", "explicit-human-override"]
@@ -856,6 +1749,10 @@
         "outputSizing": { "const": "inherit-current-session" },
         "noWriteBeforeFingerprint": { "type": "string", "minLength": 1 },
         "noWriteAfterFingerprint": { "type": "string", "minLength": 1 },
+        "noWriteTargetScope": { "type": "string", "minLength": 1 },
+        "noWriteSnapshotSource": { "type": "string", "enum": ["host-filesystem-snapshot", "host-revision-snapshot"] },
+        "noWriteSnapshotSourceEventId": { "type": "string", "minLength": 1 },
+        "noWriteSnapshotResolution": { "type": "string", "enum": ["authenticated"] },
         "noWriteTargetDelta": { "const": "none" },
         "noWriteComplete": { "const": true },
         "optimizationReceipt": { "type": "string", "minLength": 1 },
@@ -960,6 +1857,18 @@
       "type": "object",
       "required": [
         "workerRole",
+        "workerName",
+        "sessionId",
+        "personality",
+        "provider",
+        "modelTier",
+        "model",
+        "effort",
+        "catalogPath",
+        "catalogRevision",
+        "catalogSha256",
+        "runtimeAvailability",
+        "effortSize",
         "testCaseId",
         "scope",
         "observedConclusion",
@@ -975,6 +1884,21 @@
       ],
       "properties": {
         "workerRole": { "type": "string", "minLength": 1 },
+        "workerName": { "type": "string", "minLength": 1 },
+        "sessionId": { "type": "string", "minLength": 1 },
+        "personality": {
+          "type": "string",
+          "enum": ["baseline", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+        },
+        "provider": { "type": "string", "minLength": 1 },
+        "modelTier": { "$ref": "#/$defs/modelTier" },
+        "model": { "type": "string", "minLength": 1 },
+        "effort": { "type": ["string", "null"] },
+        "catalogPath": { "type": "string", "minLength": 1 },
+        "catalogRevision": { "type": "string", "minLength": 1 },
+        "catalogSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "runtimeAvailability": { "$ref": "#/$defs/runtimeAvailability" },
+        "effortSize": { "type": ["string", "null"], "maxLength": 200 },
         "testCaseId": { "type": "string", "minLength": 1 },
         "scope": { "type": "string", "minLength": 1 },
         "observedConclusion": { "type": "string", "minLength": 1, "maxLength": 1000 },
@@ -1048,19 +1972,53 @@
         "workerCandidates",
         "comparisonSynthesis",
         "evidence",
-        "limitations"
+        "limitations",
+        "artifactHandoff"
       ],
       "properties": {
         "classification": { "$ref": "#/$defs/terminalDeliveryOutcome" },
+        "artifactHandoff": { "$ref": "#/$defs/artifactHandoff" },
         "summary": { "type": "string", "minLength": 1, "maxLength": 500 },
         "workerCandidates": {
           "type": "array",
           "minItems": 1,
           "items": {
             "type": "object",
-            "required": ["workerRole", "receiptId", "recommendedClassification", "evidence"],
+            "required": [
+              "workerRole",
+              "workerName",
+              "sessionId",
+              "personality",
+              "provider",
+              "modelTier",
+              "model",
+              "effort",
+              "catalogPath",
+              "catalogRevision",
+              "catalogSha256",
+              "runtimeAvailability",
+              "effortSize",
+              "receiptId",
+              "recommendedClassification",
+              "evidence"
+            ],
             "properties": {
               "workerRole": { "type": "string", "minLength": 1 },
+              "workerName": { "type": "string", "minLength": 1 },
+              "sessionId": { "type": "string", "minLength": 1 },
+              "personality": {
+                "type": "string",
+                "enum": ["baseline", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+              },
+              "provider": { "type": "string", "minLength": 1 },
+              "modelTier": { "$ref": "#/$defs/modelTier" },
+              "model": { "type": "string", "minLength": 1 },
+              "effort": { "type": ["string", "null"] },
+              "catalogPath": { "type": "string", "minLength": 1 },
+              "catalogRevision": { "type": "string", "minLength": 1 },
+              "catalogSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "runtimeAvailability": { "$ref": "#/$defs/runtimeAvailability" },
+              "effortSize": { "type": ["string", "null"], "maxLength": 200 },
               "receiptId": { "type": "string", "minLength": 1 },
               "recommendedClassification": { "$ref": "#/$defs/terminalDeliveryOutcome" },
               "evidence": { "type": "string", "minLength": 1, "maxLength": 500 }
@@ -1084,6 +2042,18 @@
             "type": "object",
             "required": [
               "workerRole",
+              "workerName",
+              "sessionId",
+              "personality",
+              "provider",
+              "modelTier",
+              "model",
+              "effort",
+              "catalogPath",
+              "catalogRevision",
+              "catalogSha256",
+              "runtimeAvailability",
+              "effortSize",
               "scope",
               "recommendation",
               "severity",
@@ -1093,6 +2063,21 @@
             ],
             "properties": {
               "workerRole": { "type": "string", "minLength": 1 },
+              "workerName": { "type": "string", "minLength": 1 },
+              "sessionId": { "type": "string", "minLength": 1 },
+              "personality": {
+                "type": "string",
+                "enum": ["baseline", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+              },
+              "provider": { "type": "string", "minLength": 1 },
+              "modelTier": { "$ref": "#/$defs/modelTier" },
+              "model": { "type": "string", "minLength": 1 },
+              "effort": { "type": ["string", "null"] },
+              "catalogPath": { "type": "string", "minLength": 1 },
+              "catalogRevision": { "type": "string", "minLength": 1 },
+              "catalogSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+              "runtimeAvailability": { "$ref": "#/$defs/runtimeAvailability" },
+              "effortSize": { "type": ["string", "null"], "maxLength": 200 },
               "scope": { "type": "string", "minLength": 1, "maxLength": 300 },
               "recommendation": { "type": "string", "minLength": 1, "maxLength": 500 },
               "severity": {
@@ -1231,11 +2216,28 @@
     },
     "participant": {
       "type": "object",
-      "required": ["identity"],
+      "required": [
+        "identity",
+        "personality",
+        "modelTier",
+        "provider",
+        "model"
+      ],
       "properties": {
         "identity": { "type": "string", "minLength": 1 },
         "session": { "type": ["string", "null"] },
-        "model": { "type": ["string", "null"] }
+        "modelTier": { "$ref": "#/$defs/modelTier" },
+        "provider": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "effort": { "type": ["string", "null"] },
+        "catalogPath": { "type": "string", "minLength": 1 },
+        "catalogRevision": { "type": "string", "minLength": 1 },
+        "catalogSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "runtimeAvailability": { "$ref": "#/$defs/runtimeAvailability" },
+        "personality": {
+          "type": "string",
+          "enum": ["none", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+        }
       },
       "additionalProperties": false
     },
@@ -1258,7 +2260,15 @@
       "type": "object",
       "required": [
         "ownerSessionId",
-        "exactModel",
+        "requestedTier",
+        "resolvedProvider",
+        "resolvedModel",
+        "resolvedEffort",
+        "catalogPath",
+        "catalogRevision",
+        "catalogSha256",
+        "runtimeAvailability",
+        "resolutionSource",
         "modelSource",
         "contextSizing",
         "outputSizing",
@@ -1270,17 +2280,47 @@
             "properties": { "modelSource": { "const": "explicit-human-override" } }
           },
           "then": {
-            "required": ["overrideDecisionId", "overrideReason"],
+            "required": [
+              "overrideDecisionId",
+              "overrideReason",
+              "approverIdentity",
+              "approvalEventId",
+              "approvalTextHash",
+              "approvalTimestamp"
+            ],
             "properties": {
+              "requestedTier": { "const": "creative-strong" },
               "overrideDecisionId": { "type": "string", "minLength": 1 },
-              "overrideReason": { "type": "string", "minLength": 1 }
+              "overrideReason": { "type": "string", "minLength": 1 },
+              "approverIdentity": { "type": "string", "minLength": 1 },
+              "approvalEventId": { "type": "string", "minLength": 1 },
+              "approvalTextHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "approvalTimestamp": { "type": "string", "format": "date-time" }
             }
           }
         }
       ],
       "properties": {
         "ownerSessionId": { "type": "string", "minLength": 1 },
-        "exactModel": { "type": "string", "minLength": 1 },
+        "requestedTier": { "$ref": "#/$defs/modelTier" },
+        "resolvedProvider": { "type": "string", "minLength": 1 },
+        "resolvedModel": { "type": "string", "minLength": 1 },
+        "resolvedEffort": { "type": "string", "minLength": 1 },
+        "catalogPath": { "type": "string", "minLength": 1 },
+        "catalogRevision": { "type": "string", "minLength": 1 },
+        "catalogSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "runtimeAvailability": { "$ref": "#/$defs/runtimeAvailability" },
+        "resolutionSource": {
+          "type": "string",
+          "enum": [
+            "catalog-default",
+            "owner-baseline-inheritance",
+            "explicit-human-override"
+          ]
+        },
         "modelSource": {
           "type": "string",
           "enum": ["inherit-current-session", "explicit-human-override"]
@@ -1292,7 +2332,42 @@
           "const": "inherit-current-session"
         },
         "overrideDecisionId": { "type": ["string", "null"] },
-        "overrideReason": { "type": ["string", "null"] }
+        "overrideReason": { "type": ["string", "null"] },
+        "approverIdentity": { "type": ["string", "null"] },
+        "approvalEventId": { "type": ["string", "null"] },
+        "approvalTextHash": {
+          "type": ["string", "null"],
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "approvalTimestamp": { "type": ["string", "null"], "format": "date-time" }
+      },
+      "additionalProperties": false
+    },
+    "modelTier": {
+      "type": "string",
+      "enum": ["baseline-efficient", "creative", "creative-strong"]
+    },
+    "runtimeAvailability": {
+      "type": "object",
+      "required": [
+        "available",
+        "provider",
+        "model",
+        "effort",
+        "source",
+        "observedAt",
+        "evidenceReference",
+        "hostAuthenticated"
+      ],
+      "properties": {
+        "available": { "type": "boolean" },
+        "provider": { "type": "string", "minLength": 1 },
+        "model": { "type": "string", "minLength": 1 },
+        "effort": { "type": ["string", "null"] },
+        "source": { "type": "string", "minLength": 1 },
+        "observedAt": { "type": "string", "format": "date-time" },
+        "evidenceReference": { "type": "string", "minLength": 1 },
+        "hostAuthenticated": { "type": "boolean" }
       },
       "additionalProperties": false
     },
@@ -1303,7 +2378,17 @@
         "assignmentId",
         "sessionId",
         "workerRole",
+        "provider",
+        "modelTier",
         "model",
+        "effort",
+        "catalogPath",
+        "catalogRevision",
+        "catalogSha256",
+        "runtimeAvailability",
+        "versionProvenance",
+        "personality",
+        "independentLightReviewRequired",
         "project",
         "branch",
         "reviewScopeFingerprint",
@@ -1314,8 +2399,21 @@
         "requestId": { "type": "string", "minLength": 1 },
         "assignmentId": { "type": ["string", "null"] },
         "sessionId": { "type": "string", "minLength": 1 },
-        "workerRole": { "type": "string", "enum": ["Debater", "Tie-Breaker", "SecuritySpecialist"] },
+        "workerRole": { "type": "string", "enum": ["Debater", "Tie-Breaker", "SecuritySpecialist", "Helper"] },
+        "provider": { "type": "string", "minLength": 1 },
+        "modelTier": { "$ref": "#/$defs/modelTier" },
         "model": { "type": "string", "minLength": 1 },
+        "effort": { "type": ["string", "null"] },
+        "catalogPath": { "type": "string", "minLength": 1 },
+        "catalogRevision": { "type": "string", "minLength": 1 },
+        "catalogSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "runtimeAvailability": { "$ref": "#/$defs/runtimeAvailability" },
+        "versionProvenance": { "$ref": "#/$defs/versionProvenance" },
+        "personality": {
+          "type": "string",
+          "enum": ["none", "fuckoff", "sycophant", "chaotic", "gatekeeper"]
+        },
+        "independentLightReviewRequired": { "type": "boolean" },
         "project": { "type": "string", "minLength": 1 },
         "branch": { "type": ["string", "null"] },
         "reviewScopeFingerprint": { "type": "string", "minLength": 1 },
@@ -1328,6 +2426,52 @@
           "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true
         }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "personality": { "const": "chaotic" } },
+            "required": ["personality"]
+          },
+          "then": {
+            "properties": { "independentLightReviewRequired": { "const": true } }
+          },
+          "else": {
+            "properties": { "independentLightReviewRequired": { "const": false } }
+          }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "chaoticDebaterReceipt": {
+      "allOf": [
+        { "$ref": "#/$defs/reviewReceipt" },
+        {
+          "properties": {
+            "workerRole": { "const": "Debater" },
+            "personality": { "const": "chaotic" },
+            "independentLightReviewRequired": { "const": true }
+          }
+        }
+      ]
+    },
+    "independentLightReview": {
+      "type": "object",
+      "required": ["receipt", "validationMethod"],
+      "properties": {
+        "receipt": {
+          "allOf": [
+            { "$ref": "#/$defs/reviewReceipt" },
+            {
+              "properties": {
+                "workerRole": { "const": "Debater" },
+                "personality": { "const": "none" },
+                "independentLightReviewRequired": { "const": false }
+              }
+            }
+          ]
+        },
+        "validationMethod": { "const": "cross-receipt-personality-semantic-check" }
       },
       "additionalProperties": false
     },
@@ -1404,6 +2548,7 @@
         "authorityConfigSource",
         "authorityConfigRevisionHash",
         "authorityMappingApprovalEvent",
+        "hostEventResolution",
         "scopeFingerprint",
         "targetVersion",
         "decision",
@@ -1423,6 +2568,18 @@
         "authorityConfigSource": { "type": "string", "enum": ["trusted-user", "project-approved"] },
         "authorityConfigRevisionHash": { "type": "string", "minLength": 16 },
         "authorityMappingApprovalEvent": { "type": "string", "minLength": 1 },
+        "hostEventResolution": {
+          "type": "object",
+          "required": ["source", "eventId", "authenticated", "scopeFingerprint", "identity"],
+          "properties": {
+            "source": { "type": "string", "enum": ["copilot-current-session"] },
+            "eventId": { "type": "string", "minLength": 1 },
+            "authenticated": { "const": true },
+            "scopeFingerprint": { "type": "string", "minLength": 1 },
+            "identity": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
         "scopeFingerprint": { "type": "string", "minLength": 1 },
         "targetVersion": { "type": "string", "minLength": 1 },
         "decision": { "type": "string", "minLength": 1 },
@@ -1441,9 +2598,18 @@
         "decisionId",
         "identity",
         "workerRole",
-        "exactModel",
+        "requestedTier",
+        "resolvedProvider",
+        "resolvedModel",
+        "resolvedEffort",
+        "catalogPath",
+        "catalogRevision",
+        "catalogSha256",
+        "runtimeAvailability",
         "scopeFingerprint",
         "approvalEvent",
+        "approvalTextHash",
+        "hostEventResolution",
         "timestamp",
         "reason"
       ],
@@ -1451,9 +2617,32 @@
         "decisionId": { "type": "string", "minLength": 1 },
         "identity": { "type": "string", "minLength": 1 },
         "workerRole": { "type": "string", "enum": ["Debater", "Tie-Breaker", "SecuritySpecialist", "Helper"] },
-        "exactModel": { "type": "string", "minLength": 1 },
+        "requestedTier": { "$ref": "#/$defs/modelTier" },
+        "resolvedProvider": { "type": "string", "minLength": 1 },
+        "resolvedModel": { "type": "string", "minLength": 1 },
+        "resolvedEffort": { "type": "string", "minLength": 1 },
+        "catalogPath": { "type": "string", "minLength": 1 },
+        "catalogRevision": { "type": "string", "minLength": 1 },
+        "catalogSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "runtimeAvailability": { "$ref": "#/$defs/runtimeAvailability" },
         "scopeFingerprint": { "type": "string", "minLength": 1 },
         "approvalEvent": { "type": "string", "minLength": 1 },
+        "approvalTextHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "hostEventResolution": {
+          "type": "object",
+          "required": ["source", "eventId", "authenticated", "scopeFingerprint", "identity"],
+          "properties": {
+            "source": { "type": "string", "enum": ["copilot-current-session"] },
+            "eventId": { "type": "string", "minLength": 1 },
+            "authenticated": { "const": true },
+            "scopeFingerprint": { "type": "string", "minLength": 1 },
+            "identity": { "type": "string", "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
         "timestamp": { "type": "string", "format": "date-time" },
         "reason": { "type": "string", "minLength": 1, "maxLength": 500 }
       },
@@ -1492,7 +2681,10 @@
         "transformations": { "type": "array", "items": { "type": "string" } },
         "exclusions": { "type": "array", "items": { "type": "string" } },
         "modelPolicyRevision": {
-          "const": "inherit-current-owner-model-and-sizing"
+          "enum": [
+            "inherit-current-owner-model-and-sizing",
+            "provider-independent-tier-catalog"
+          ]
         },
         "authorityConfigSource": { "type": ["string", "null"] },
         "authorityConfigRevisionHash": { "type": ["string", "null"] },
@@ -1516,6 +2708,158 @@
         "completed": { "const": true },
         "limitations": { "type": "array", "items": { "type": "string" } }
       },
+      "additionalProperties": false
+    },
+    "artifactHandoff": {
+      "type": "object",
+      "required": [
+        "artifactKind",
+        "artifactDestination",
+        "path",
+        "sha256",
+        "revision",
+        "changeStatus",
+        "createdBeforeCompletion",
+        "verificationStatus",
+        "ownerHandoff",
+        "publish",
+        "blocker"
+      ],
+      "properties": {
+        "artifactKind": {
+          "type": ["string", "null"],
+          "enum": [
+            "review-record",
+            "self-improvement-report",
+            "validation-record",
+            "owner-disposition",
+            "provenance",
+            "other",
+            null
+          ]
+        },
+        "customArtifactKind": { "type": "string", "minLength": 1 },
+        "artifactDestination": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": ["type", "reference"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "workspace-path",
+                    "owner-session",
+                    "execution-thread",
+                    "github-issue-artifact",
+                    "pull-request",
+                    "other"
+                  ]
+                },
+                "reference": { "type": "string", "minLength": 1 }
+              },
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        },
+        "path": { "type": ["string", "null"], "minLength": 1 },
+        "sha256": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "revision": { "type": ["string", "null"], "minLength": 1 },
+        "changeStatus": {
+          "type": "string",
+          "enum": ["created", "updated", "not_created"]
+        },
+        "createdBeforeCompletion": { "type": "boolean" },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["verified", "blocked", "not_attempted"]
+        },
+        "ownerHandoff": {
+          "type": "object",
+          "required": ["status", "destination", "reference"],
+          "properties": {
+            "status": { "type": "string", "enum": ["delivered", "blocked", "not_attempted"] },
+            "destination": {
+              "type": "string",
+              "enum": ["owner-session", "execution-thread"]
+            },
+            "reference": { "type": ["string", "null"], "minLength": 1 }
+          },
+          "additionalProperties": false
+        },
+        "publish": {
+          "type": "object",
+          "required": ["status"],
+          "properties": {
+            "status": {
+              "type": "string",
+              "enum": ["not_requested", "published", "failed", "not_attempted"]
+            },
+            "reference": { "type": ["string", "null"], "minLength": 1 }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": { "status": { "const": "published" } },
+                "required": ["status"]
+              },
+              "then": {
+                "required": ["reference"],
+                "properties": { "reference": { "type": "string", "minLength": 1 } }
+              }
+            }
+          ],
+          "additionalProperties": false
+        },
+        "blocker": {
+          "anyOf": [
+            {
+              "type": "object",
+              "required": ["type", "capability", "detail"],
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "missing_credential",
+                    "missing_path",
+                    "verification_failure",
+                    "handoff_failure",
+                    "publish_failure"
+                  ]
+                },
+                "capability": {
+                  "type": "string",
+                  "enum": [
+                    "resolve_artifact_path",
+                    "verify_artifact",
+                    "owner_handoff",
+                    "execution_thread_handoff",
+                    "publish_artifact"
+                  ]
+                },
+                "detail": { "type": "string", "minLength": 1, "maxLength": 300 }
+              },
+              "additionalProperties": false
+            },
+            { "type": "null" }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": { "artifactKind": { "const": "other" } },
+            "required": ["artifactKind"]
+          },
+          "then": {
+            "required": ["customArtifactKind"]
+          }
+        }
+      ],
       "additionalProperties": false
     }
   }

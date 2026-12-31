@@ -1,5 +1,9 @@
 # Self-improvement recommendation cycle 0.4
 
+Historical record: the 0.4 cycle used an optimization pass per batch. For the
+current 0.5 cadence, `reference/SELF_IMPROVEMENT_TEST.md` and
+`tests/OPTIMIZATION_INSTRUCTIONS.md` are authoritative.
+
 Read-only preparation only. This artifact recommends a future v0.4 self-update;
 it does not implement, commit, publish, or push that version.
 

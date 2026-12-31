@@ -23,13 +23,13 @@ Use one row for every Debater blocker and every non-blocking suggestion.
 Required when comparing versions/items or recommending changes from multiple
 worker results. Complete one row per sub-worker or role.
 
-| Worker/role | Scope | Recommended change or conclusion | Severity/confidence | Evidence | Planned Owner response |
-|---|---|---|---|---|---|
+| Worker role | Worker/session name | Session ID | Personality | Model | Effort/size | Scope | Recommended change or conclusion | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|---|---|---|---|---|
 
 For `self-improvement-test`, use:
 
-| Worker/role | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
-|---|---|---|---|---|---|---|
+| Worker role | Worker/session name | Session ID | Personality | Model | Effort/size | Test case/scope | Observed mismatch or conclusion | Proposed skill change | Severity/confidence | Evidence | Planned Owner response |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 
 - Test-history/reproducibility references:
 - Deduplication summary:

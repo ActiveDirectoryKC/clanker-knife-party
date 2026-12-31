@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/clanker-knife-party/CONFIG.schema.json",
+  "title": "Clanker Knife Party optional configuration",
+  "type": "object",
+  "properties": {
+    "models": {
+      "type": "object",
+      "properties": {
+        "owner_tier": { "const": "baseline-efficient" },
+        "catalog": { "type": "string", "minLength": 1 },
+        "owner_effort": { "type": "string", "minLength": 1 },
+        "debater_tier": { "const": "baseline-efficient" },
+        "creative_tier": { "const": "creative" },
+        "creative_strong_tier": { "const": "creative-strong" },
+        "tie_breaker_tier": { "const": "inherit-owner-baseline" },
+        "helper_tier": { "const": "inherit-owner-baseline" },
+        "security_specialist_tier": { "const": "inherit-owner-baseline" }
+      },
+      "additionalProperties": false
+    },
+    "review": {
+      "type": "object",
+      "properties": {
+        "rebaseline_after": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "stall_minutes": { "type": "integer", "minimum": 1, "maximum": 60 },
+        "polling_seconds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 9,
+          "items": { "type": "integer", "minimum": 5, "maximum": 50 }
+        },
+        "worker_lifecycle": { "type": "string", "enum": ["ephemeral", "persistent"] },
+        "max_default_rounds": { "const": 1 },
+        "worker_personalities": {
+          "type": "object",
+          "properties": {
+            "debater": {
+              "anyOf": [
+                { "type": "null" },
+                {
+                  "type": "string",
+                  "enum": ["fuckoff", "fuck_off", "sycophant", "chaotic", "gatekeeper"]
+                }
+              ]
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "budgets": {
+      "type": "object",
+      "properties": {
+        "input": { "const": "inherit-current-session" },
+        "output": { "const": "inherit-current-session" }
+      },
+      "additionalProperties": false
+    },
+    "authorities": {
+      "type": "object",
+      "properties": {
+        "human_tie_breaker": { "type": ["string", "null"], "minLength": 1 },
+        "human_security_approver": { "type": ["string", "null"], "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "major_change_triggers": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1 }
+    }
+  },
+  "additionalProperties": false
+}

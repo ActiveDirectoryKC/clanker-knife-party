@@ -8,6 +8,13 @@
 !/tests/GENERAL_TEST_PROMPT.md
 !/tests/OPTIMIZATION_INSTRUCTIONS.md
 !/tests/SELF_IMPROVEMENT_RECOMMENDATION.md
+!/tests/personality-contract.test.py
+!/tests/review-record-personality-semantics.test.py
+!/tests/artifact-handoff-contract.test.py
+!/tests/ballot-attribution-contract.test.py
+!/tests/ballot-attribution-contract.test.py
+!/tests/packet-contract.test.py
+!/tests/version-provenance.test.py
 
 /.DS_Store
 /Desktop.ini
